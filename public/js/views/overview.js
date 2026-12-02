@@ -1,149 +1,91 @@
-/* The landing dashboard: what to do next, what is due, and what changed. */
+/* The landing page. One thing in focus (what to do now), a short queue
+ * behind it, the views, and what changed. Everything else is a click away. */
 import { S } from "../state.js";
 import { el, icon } from "../dom.js";
 import { href } from "../router.js";
-import { lensGroups, nodeOf, readyNodes, views } from "../model.js";
-import { empty, glyph, section, stat, tag } from "../ui/components.js";
-import { daysBetween, fmtDay, plural, relDay, relTime, today } from "../util.js";
-import { viewCard } from "./collection.js";
-import { diagnosticsPanel } from "./diagnostics.js";
+import { dependentsOf, nodeOf, views } from "../model.js";
+import { chips, empty, glyph, section, stateLabel, tag } from "../ui/components.js";
+import { daysBetween, today } from "../util.js";
+import { viewRow } from "./collection.js";
+import { problemsPanel } from "./diagnostics.js";
 
-const baseNoExt = (p) => p.split("/").pop().replace(/\.(md|markdown)$/i, "");
+const FINISHED = new Set(["done", "skipped", "dropped"]);
 
-function nodeRow(view, node, { sub, mode = null } = {}) {
-  return el("li", {}, [el("a", { class: "task", href: href.view(view, node.id, mode) }, [
-    glyph(node.state, 16),
-    el("span", { class: "task-main" }, [
-      el("span", { class: "task-title" }, [node.title]),
-      el("span", { class: "task-sub" }, [sub || view.title]),
-    ]),
-    node.tag ? tag(node.tag) : null,
-    icon("chevron", 14),
-  ])]);
-}
-
-function plannedToday() {
+/** Candidates for "what now", most pressing first, each with a reason. */
+export function agenda() {
   const now = today();
   const out = [];
   for (const view of views()) {
     for (const node of view.nodes) {
-      if (!node.day || ["done", "skipped", "dropped"].includes(node.state)) continue;
-      const d = daysBetween(now, node.day);
-      if (d <= 0) out.push({ view, node, late: -d });
+      if (node.state === "active") out.push({ view, node, rank: 0, why: "In progress" });
+      if (node.state === "breach" || node.state === "unknown") out.push({ view, node, rank: 0.5, why: "Needs attention" });
+    }
+    for (const node of view.nodes) {
+      if (!node.day || FINISHED.has(node.state)) continue;
+      const late = daysBetween(node.day, now);
+      if (late >= 0) out.push({ view, node, rank: 1, why: late ? "Overdue" : "Planned for today", mode: "schedule" });
+    }
+    for (const item of view.due || []) {
+      const node = nodeOf(view, item.node);
+      if (node && item.due <= now) out.push({ view, node, rank: 2, why: "Due for review", mode: "list" });
+    }
+    for (const node of view.nodes) {
+      if (node.state === "ready") out.push({ view, node, rank: 3, why: "Ready to start" });
+    }
+    for (const node of view.nodes) {
+      if (node.state !== "waiting") continue;
+      const first = nodeOf(view, node.open?.[0]);
+      out.push({ view, node, rank: 4, why: first ? `After ${first.title}` : "Waiting" });
     }
   }
-  return out.sort((a, b) => b.late - a.late);
+  const seen = new Set();
+  return out.sort((a, b) => a.rank - b.rank).filter(({ view, node }) => {
+    const key = `${view.id}#${node.id}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
-function dueReviews() {
-  const now = today();
-  const out = [];
-  for (const view of views()) {
-    for (const item of view.reviews || []) {
-      if (item.due <= now) {
-        const node = nodeOf(view, item.node);
-        if (node) out.push({ view, node, item });
-      }
-    }
-  }
-  return out.sort((a, b) => (a.item.due < b.item.due ? -1 : 1));
-}
-
-function hero(model) {
-  const last = model.recent?.[0];
-  return el("header", { class: "hero" }, [
-    el("div", {}, [
-      el("span", { class: "eyebrow" }, ["Workspace"]),
-      el("h1", {}, [model.name]),
-      el("p", { class: "hero-path" }, [el("code", {}, [model.root])]),
+function focusCard({ view, node, why, mode }) {
+  const go = href.view(view, node.id, mode || null);
+  const doc = node.docs[0];
+  const then = dependentsOf(view, node.id).slice(0, 3).map((n) => ({ title: n.title, state: n.state, href: href.view(view, n.id) }));
+  return el("article", { class: "focus", "data-state": node.state }, [
+    el("p", { class: "focus-why" }, [glyph(node.state, 13), why, el("span", { class: "muted" }, [` · ${view.title}`])]),
+    el("h2", { class: "focus-title" }, [el("a", { href: doc ? href.doc(doc.path) : go }, [node.title])]),
+    node.summary ? el("p", { class: "focus-summary" }, [node.summary]) : null,
+    then.length ? el("p", { class: "focus-then" }, [el("span", { class: "muted" }, ["Then "]), chips(then)]) : null,
+    el("div", { class: "focus-actions" }, [
+      doc ? el("a", { class: "btn btn-primary", href: href.doc(doc.path) }, [`Open ${doc.label.toLowerCase()}`]) : null,
+      el("a", { class: "btn btn-quiet", href: go }, [`Show in ${view.title}`, icon("arrowRight", 13)]),
     ]),
-    last ? el("a", { class: "hero-last", href: href.doc(last.path) }, [
-      el("span", { class: "eyebrow" }, [icon("clock", 11), ` Last change · ${relTime(last.mtime)}`]),
-      el("strong", {}, [baseNoExt(last.path)]),
-    ]) : null,
   ]);
 }
 
-function statRow(model, today_, reviews, late) {
-  const stats = [];
-  for (const g of lensGroups()) {
-    const total = g.views.reduce((n, v) => n + v.summary.total, 0);
-    const done = g.views.reduce((n, v) => n + v.summary.done, 0);
-    const [one, many] = g.views[0].noun;
-    const progress = g.views.some((v) => v.nodes.some((n) => ["done", "ready", "waiting", "active"].includes(n.state)));
-    stats.push(stat({
-      label: g.label, ic: g.lens === "plans" ? "calendar" : g.lens === "issues" ? "flag" : "box",
-      value: progress ? `${done}/${total}` : total,
-      hint: progress ? `${many} done` : plural(total, one, many),
-      href: g.views.length === 1 ? href.view(g.views[0]) : href.lens(g.lens),
-    }));
-  }
-  stats.unshift(stat({ label: "Documents", ic: "file", value: model.docCount, hint: `in ${model.tree.filter((n) => n.type === "dir").length} folders` }));
-  if (today_ || late) stats.push(stat({ label: "Today", ic: "target", value: today_, hint: late ? `${late} overdue` : "units planned", tone: late ? "warn" : null }));
-  if (reviews) stats.push(stat({ label: "Reviews due", ic: "repeat", value: reviews, hint: "spaced retrieval", tone: "accent" }));
-  const problems = model.diagnostics.length;
-  if (problems) stats.push(stat({ label: "Problems", ic: "alert", value: problems, hint: `${model.diagnostics.filter((d) => d.severity === "error").length} errors`, tone: "bad" }));
-  return el("div", { class: "stat-grid" }, stats);
-}
-
-function folders(model) {
-  const dirs = model.tree.filter((n) => n.type === "dir");
-  if (!dirs.length) return null;
-  return section("Folders", el("div", { class: "folder-grid" }, dirs.slice(0, 18).map((d) => {
-    const first = (function find(nodes) { for (const n of nodes) { if (n.type === "file") return n; const f = find(n.children); if (f) return f; } return null; })(d.children);
-    return el("a", { class: "folder-card", href: first ? href.doc(first.path) : "#/", title: d.path }, [
-      icon("folder", 18), el("span", { class: "folder-name" }, [d.name]), el("span", { class: "folder-count" }, [String(d.count)]),
-    ]);
-  })));
+function queueRow({ view, node, why, mode }) {
+  return el("li", {}, [el("a", { class: "row-link", href: href.view(view, node.id, mode || null), title: stateLabel(node.state) }, [
+    glyph(node.state, 14),
+    el("span", { class: "row-link-title" }, [node.title]),
+    node.tag ? tag(node.tag) : null,
+    el("span", { class: "row-link-aside" }, [why]),
+  ])]);
 }
 
 export function renderOverview(host) {
   const model = S.model;
   document.title = model.name;
   if (!model.docCount && !model.views.length) {
-    host.replaceChildren(el("div", { class: "page" }, [hero(model), empty("No Markdown found here", "Put .md files in this folder or point folio at another one — plans, issues, and module maps appear on their own.", "folder")]));
+    host.replaceChildren(el("div", { class: "page overview" }, [empty("No Markdown here yet", "Add .md files to this folder, or open another one. Plans, issues, and module maps appear on their own.", "folder")]));
     return;
   }
 
-  const ready = readyNodes();
-  const active = views().flatMap((view) => view.nodes.filter((n) => n.state === "active").map((node) => ({ view, node })));
-  const todayItems = plannedToday();
-  const reviews = dueReviews();
-  const late = todayItems.filter((t) => t.late > 0).length;
-  const upNext = [...active, ...ready.filter((r) => !todayItems.some((t) => t.node === r.node))].slice(0, 7);
-
-  const cols = [];
-  if (todayItems.length) {
-    cols.push(section("Today", el("ul", { class: "task-list" }, todayItems.slice(0, 7).map(({ view, node, late: l }) =>
-      nodeRow(view, node, { sub: `${view.title}${node.group ? ` · ${node.group}` : ""}${l ? ` · ${plural(l, "day")} overdue` : ""}`, mode: "schedule" }))), {
-      aside: el("span", { class: "section-aside" }, [fmtDay(today())]),
-    }));
-  }
-  if (upNext.length) {
-    cols.push(section("Up next", el("ul", { class: "task-list" }, upNext.map(({ view, node }) => nodeRow(view, node, { sub: `${view.title}${node.state === "active" ? " · in progress" : ""}` })))));
-  }
-  if (reviews.length) {
-    cols.push(section("Review due", el("ul", { class: "task-list" }, reviews.slice(0, 6).map(({ view, node, item }) =>
-      nodeRow(view, node, { sub: `${view.title} · box ${item.box} · ${relDay(item.due)}`, mode: "list" })))));
-  }
-
-  const recent = (model.recent || []).slice(0, 7);
+  const [first, ...rest] = agenda();
   host.replaceChildren(el("div", { class: "page overview" }, [
-    hero(model),
-    statRow(model, todayItems.length, reviews.length, late),
-    cols.length ? el("div", { class: `columns cols-${Math.min(cols.length, 3)}` }, cols) : null,
-    model.views.length ? section("Views", el("div", { class: "view-grid" }, model.views.map(viewCard))) : null,
-    el("div", { class: "columns cols-2" }, [
-      recent.length ? section("Recently changed", el("ul", { class: "recent-list" }, recent.map((r) => el("li", {}, [el("a", { href: href.doc(r.path), title: r.path }, [
-        icon("file", 14), el("span", { class: "recent-name" }, [baseNoExt(r.path)]),
-        el("span", { class: "recent-dir" }, [r.path.includes("/") ? r.path.slice(0, r.path.lastIndexOf("/")) : ""]),
-        el("span", { class: "recent-time" }, [relTime(r.mtime)]),
-      ])])))) : null,
-      model.pins?.length ? section("Pinned", el("ul", { class: "recent-list" }, model.pins.map((p) => el("li", {}, [el("a", { href: href.doc(p.path), title: p.path }, [
-        icon("book", 14), el("span", { class: "recent-name" }, [p.label]), el("span", { class: "recent-dir" }, [p.path]),
-      ])])))) : null,
-    ]),
-    folders(model),
-    model.diagnostics.length ? el("div", { id: "problems", class: "section" }, [diagnosticsPanel(model.diagnostics, { open: true })]) : null,
+    first ? focusCard(first) : null,
+    rest.length ? section("Next", el("ul", { class: "rows" }, rest.slice(0, 6).map(queueRow))) : null,
+    model.views.length ? section("Views", el("ul", { class: "view-rows" }, model.views.map(viewRow))) : null,
+    !first && !model.views.length ? empty("Nothing to do here", "This folder is a library: browse it from the files on the left.", "book") : null,
+    problemsPanel(model.diagnostics),
   ]));
 }

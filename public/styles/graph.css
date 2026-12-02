@@ -1,50 +1,38 @@
-.view-body.mode-graph { border-top: 1px solid var(--line-2); }
+.view-body.mode-graph { border-top: 1px solid var(--line); }
 .graph-scroll { overflow-x: auto; overflow-y: hidden; padding: 24px 0 28px; overscroll-behavior-x: contain; }
 .graph-canvas { position: relative; }
 .graph-canvas > svg { position: absolute; inset: 0; z-index: 0; overflow: visible; pointer-events: none; }
 
-.edge { fill: none; stroke: var(--edge); stroke-width: 1.4; transition: stroke 200ms, opacity 200ms; }
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.3; transition: stroke 200ms, opacity 200ms; }
 .edge[data-state="done"] { stroke: var(--edge-done); }
-.edge.is-lit { stroke: var(--accent); stroke-width: 1.8; }
+.edge.is-lit { stroke: var(--accent); stroke-width: 1.7; }
 .graph-canvas.is-tracing .edge:not(.is-lit) { opacity: 0.3; }
 .arrow-open path { fill: var(--edge); }
 .arrow-done path { fill: var(--edge-done); }
 .arrow-lit path { fill: var(--accent); }
 
 .node {
-  position: absolute; z-index: 1; display: flex; flex-direction: column; gap: 5px; padding: 10px 13px;
-  border: 1px solid var(--line-2); border-radius: 9px; background: var(--bg); text-align: left; cursor: pointer;
-  font-family: var(--sans-text); color: var(--ink);
+  position: absolute; z-index: 1; display: grid; grid-template-columns: 14px minmax(0, 1fr); grid-template-rows: auto 1fr auto;
+  column-gap: 8px; row-gap: 4px; align-items: start; padding: 11px 14px 10px;
+  border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg); text-align: left; cursor: pointer;
+  font-family: var(--sans); color: var(--ink);
   transition: border-color 140ms, background 140ms, opacity 160ms;
 }
-.node:hover { border-color: var(--accent); background: var(--raised); }
+.node > .glyph { margin-top: 2px; }
+.node:hover { border-color: var(--accent-line); background: var(--raised); }
 .node:focus-visible { outline-offset: 3px; }
 .node.is-selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .graph-canvas.is-tracing .node:not(.is-near) { opacity: 0.45; }
 
-.node-top { display: flex; align-items: center; gap: 7px; height: 18px; }
-.node-state { font: 500 10px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
-.node-top .tag { margin-left: auto; height: 18px; font-size: 10.5px; }
-.node-title { font: 500 13.5px/1.3 var(--sans-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.node-foot { margin-top: auto; font-size: 11px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.node-title { font: 500 13.5px/1.35 var(--sans); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.node-summary { grid-column: 2; font-size: var(--t-xs); line-height: 1.5; color: var(--faint); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.node-foot { grid-column: 2; grid-row: 3; font-size: var(--t-xs); color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .node[data-state="done"] { border-color: var(--line); }
-.node[data-state="done"] .node-title { color: var(--ink-2); }
-.node[data-state="done"] .node-state { color: var(--good); }
-.node[data-state="active"] { border-color: var(--accent-line); background: var(--wash-active); }
-.node[data-state="active"] .node-state { color: var(--accent-ink); }
-.node[data-state="ready"] { border-color: var(--ink-2); }
-.node[data-state="ready"] .node-state { color: var(--ink-2); }
+.node[data-state="done"] .node-title { color: var(--faint); font-weight: 400; }
+.node[data-state="active"] { border-color: transparent; background: var(--accent-wash); }
+.node[data-state="ready"] { border-color: var(--faint); }
 .node[data-state="waiting"] { border-style: dashed; }
-.node[data-state="unknown"], .node[data-state="breach"] { border-color: color-mix(in srgb, var(--s-unknown) 50%, transparent); }
-.node[data-state="unknown"] .node-state, .node[data-state="breach"] .node-state { color: var(--bad); }
-.node[data-state="skipped"], .node[data-state="dropped"] { border-style: dashed; }
-.node[data-state="skipped"] .node-title, .node[data-state="dropped"] .node-title { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--line-2); }
-
-
-/* a node that just finished: ring pulse + checkmark pop */
-.just-done { animation: donePulse 1.6s var(--ease); }
-@keyframes donePulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--s-done) 55%, transparent); }
-  100% { box-shadow: 0 0 0 16px transparent; }
-}
+.node:is([data-state="unknown"], [data-state="breach"]) { border-color: color-mix(in srgb, var(--s-unknown) 50%, transparent); }
+.node:is([data-state="skipped"], [data-state="dropped"]) { border-style: dashed; border-color: var(--line); }
+.node:is([data-state="skipped"], [data-state="dropped"]) .node-title { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--line-2); }

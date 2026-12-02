@@ -26,5 +26,5 @@ export function buildToc(prose, scroller) {
     for (const [h, a] of links) a.classList.toggle("is-current", h === current);
   }, { root: scroller, rootMargin: "-72px 0px -65% 0px", threshold: 0 });
   heads.forEach((h) => spy.observe(h));
-  return el("nav", { class: "toc", "aria-label": "On this page" }, [el("span", { class: "eyebrow" }, ["On this page"]), list]);
+  return el("nav", { class: "toc", "aria-label": "On this page" }, [el("span", { class: "label" }, ["On this page"]), list]);
 }

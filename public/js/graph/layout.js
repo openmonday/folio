@@ -9,7 +9,7 @@
  * need, gaps absorb spare width, and row spacing grows with panel height. */
 
 const GR = {
-  minW: 176, maxW: 300, h: 96, padX: 14,
+  minW: 176, maxW: 300, h: 78, padX: 14, glyphW: 22,
   rowGapMin: 18, rowGapMax: 56,
   colGapMin: 36, colGapMax: 96,
   marginX: 18, marginMin: 6, marginY: 18,
@@ -40,20 +40,20 @@ function lineCount(text, width, font) {
 }
 
 function graphFont() {
-  const family = getComputedStyle(document.body).getPropertyValue("--sans-text").trim() || "sans-serif";
-  return `500 13px ${family}`;
+  const family = getComputedStyle(document.body).getPropertyValue("--sans").trim() || "sans-serif";
+  return `500 13.5px ${family}`;
 }
 
 // Narrowest card that still fits a title in two lines, bounded by the panel.
-function neededWidth(title, font) {
-  let w = GR.minW;
-  while (w < GR.maxW && lineCount(title, w - GR.padX * 2 - 2, font) > 2) w += 4;
+function neededWidth(title, font, minW = GR.minW) {
+  let w = minW;
+  while (w < GR.maxW && lineCount(title, w - GR.padX * 2 - GR.glyphW - 2, font) > 2) w += 4;
   return w;
 }
 
-function columnWidths(layers, font) {
+function columnWidths(layers, font, minW = GR.minW) {
   return layers.map((layer) => layer.reduce(
-    (w, it) => Math.max(w, neededWidth(it.node.title, font)), GR.minW,
+    (w, it) => Math.max(w, neededWidth(it.node.title, font, minW)), minW,
   ));
 }
 
@@ -62,7 +62,7 @@ function columnWidths(layers, font) {
  * of the form { id, satisfied }. An optional busLabel on the source node
  * supplies the text for long edges. Each item exposes its input as `node`.
  */
-function layoutGraph(nodes, availW, availH) {
+function layoutGraph(nodes, availW, availH, { nodeH = GR.h, minW = GR.minW } = {}) {
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const layerOf = new Map();
   const visiting = new Set();
@@ -87,7 +87,7 @@ function layoutGraph(nodes, availW, availH) {
   const layers = Array.from({ length: nL }, () => []);
   const items = new Map();
   for (const node of [...nodes].sort((a, b) => a.order - b.order)) {
-    const it = { id: node.id, node, layer: layerOf.get(node.id), y: 0, h: GR.h, pred: [], succ: [] };
+    const it = { id: node.id, node, layer: layerOf.get(node.id), y: 0, h: nodeH, pred: [], succ: [] };
     items.set(it.id, it);
     layers[it.layer].push(it);
   }
@@ -129,7 +129,7 @@ function layoutGraph(nodes, availW, availH) {
 
   // Columns get their own width, so short titles do not pay for long ones.
   const font = graphFont();
-  const colW = columnWidths(layers, font);
+  const colW = columnWidths(layers, font, minW);
   const sumW = colW.reduce((a, b) => a + b, 0);
   const gapCount = Math.max(0, nL - 1);
 
@@ -148,7 +148,7 @@ function layoutGraph(nodes, availW, availH) {
   const rows = Math.max(1, ...layers.map((l) => l.length));
   const usable = Math.max(0, availH - GR.marginY * 2 - busH);
   const rowGap = rows > 1
-    ? clamp((usable - rows * GR.h) / (rows - 1), GR.rowGapMin, GR.rowGapMax)
+    ? clamp((usable - rows * nodeH) / (rows - 1), GR.rowGapMin, GR.rowGapMax)
     : 0;
 
   // Vertical placement: stack a column in order, aim it at its neighbours.
@@ -166,7 +166,7 @@ function layoutGraph(nodes, availW, availH) {
     layer.splice(0, layer.length, ...arr);
   };
   layers.forEach((l) => {
-    l.forEach((it, i) => { it.y = i * (GR.h + rowGap); });
+    l.forEach((it, i) => { it.y = i * (nodeH + rowGap); });
     const c = l.reduce((s, it) => s + it.y, 0) / l.length;
     l.forEach((it) => { it.y -= c; });
   });

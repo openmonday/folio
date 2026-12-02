@@ -1,57 +1,39 @@
-/* Side panel for the selected node: facts, relations, and its documents. */
+/* Side panel for the selected node: what it is, its documents, and what it
+ * depends on. */
 import { el, icon } from "../dom.js";
-import { dependentsOf, nodeOf, STATE_LABEL } from "../model.js";
+import { dependentsOf, nodeOf } from "../model.js";
 import { href } from "../router.js";
-import { badge, glyph, stateBadge, tag } from "../ui/components.js";
+import { badge, chips, facts, stateBadge, tag } from "../ui/components.js";
+import { fmtDay } from "../util.js";
 
-function relation(view, ids, mode) {
-  return el("ul", { class: "rel-list" }, ids.map((id) => {
-    const n = nodeOf(view, id);
-    return el("li", {}, [n
-      ? el("a", { href: href.view(view, id, mode), class: "rel" }, [glyph(n.state, 13), el("span", {}, [n.title])])
-      : el("span", { class: "rel is-missing", title: "Not found" }, [glyph("unknown", 13), el("span", {}, [id])])]);
-  }));
-}
+const related = (view, ids, mode) => chips(ids.map((id) => {
+  const n = nodeOf(view, id);
+  return { title: n?.title || id, state: n?.state || "unknown", href: n ? href.view(view, id, mode) : null };
+}));
 
-function fact(m) {
-  return el("div", { class: "fact" }, [
-    el("dt", {}, [m.label]),
-    el("dd", {}, m.values
-      ? m.values.map((v) => el("div", { class: m.code ? "fact-line is-code" : "fact-line" }, [v]))
-      : [m.code ? el("code", {}, [m.value]) : String(m.value)]),
-  ]);
-}
-
-export function renderDetail(view, node, { mode, onClose, reviews }) {
+export function renderDetail(view, node, { mode, onClose }) {
   const needs = node.deps;
   const unblocks = dependentsOf(view, node.id).map((n) => n.id);
-  const review = reviews?.find((r) => r.node === node.id);
+  const due = view.due?.find((r) => r.node === node.id);
+  const extra = [node.tag ? tag(node.tag) : null, ...(node.badges || []).map((b) => badge(b.text, b.tone))].filter(Boolean);
   return el("aside", { class: "detail", "aria-label": `Details for ${node.title}` }, [
     el("header", { class: "detail-head" }, [
       stateBadge(node.state),
-      el("button", { type: "button", class: "icon-btn", title: "Close (Esc)", "aria-label": "Close details", onclick: onClose }, [icon("x", 16)]),
+      el("button", { type: "button", class: "icon-btn", title: "Close (Esc)", "aria-label": "Close details", onclick: onClose }, [icon("x", 15)]),
     ]),
     el("h2", { class: "detail-title" }, [node.title]),
-    el("code", { class: "detail-id" }, [node.id]),
     node.summary ? el("p", { class: "detail-summary" }, [node.summary]) : null,
-    (node.tag || node.badges?.length) ? el("div", { class: "detail-badges" }, [
-      node.tag ? tag(node.tag) : null,
-      ...(node.badges || []).map((b) => badge(b.text, b.tone)),
-    ]) : null,
-    node.state === "waiting" && node.open?.length ? el("p", { class: "detail-wait" }, [
-      icon("clock", 14), `Waiting on ${node.open.join(", ")}`,
-    ]) : null,
-    review ? el("p", { class: "detail-wait is-review" }, [icon("repeat", 14), `Review due ${review.due} · box ${review.box}`]) : null,
+    extra.length ? el("div", { class: "detail-badges" }, extra) : null,
+    due ? el("p", { class: "detail-note" }, [icon("repeat", 13), `Review ${fmtDay(due.due)} · level ${due.level}`]) : null,
     node.docs.length ? el("div", { class: "detail-docs" }, node.docs.map((d, i) => el("a", {
       class: `btn${i === 0 ? " btn-primary" : ""}`, href: href.doc(d.path), title: d.path,
-    }, [icon(i === 0 ? "book" : "file", 14), d.label]))) : el("p", { class: "muted small" }, ["No document yet."]),
-    node.meta.length ? el("dl", { class: "facts" }, node.meta.map(fact)) : null,
-    needs.length ? el("section", { class: "detail-sec" }, [
-      el("h3", {}, [needs.length === 1 ? "Depends on" : `Depends on · ${needs.length}`]), relation(view, needs, mode),
-    ]) : null,
-    unblocks.length ? el("section", { class: "detail-sec" }, [
-      el("h3", {}, [`Unblocks · ${unblocks.length}`]), relation(view, unblocks, mode),
-    ]) : null,
-    !needs.length && !unblocks.length ? el("p", { class: "muted small" }, [`No dependencies. ${STATE_LABEL[node.state] || ""}.`]) : null,
+    }, [d.label]))) : null,
+    needs.length ? el("section", { class: "detail-sec" }, [el("h3", {}, ["Depends on"]), related(view, needs, mode)]) : null,
+    unblocks.length ? el("section", { class: "detail-sec" }, [el("h3", {}, ["Unblocks"]), related(view, unblocks, mode)]) : null,
+    ...(node.lists || []).map((l) => el("section", { class: "detail-sec", "data-tone": l.tone }, [
+      el("h3", {}, [l.label]), el("ul", { class: "detail-bullets" }, l.items.map((b) => el("li", {}, [b]))),
+    ])),
+    node.meta.length ? el("section", { class: "detail-sec" }, [facts(node.meta, { stacked: true })]) : null,
+    el("p", { class: "detail-id" }, [node.id]),
   ]);
 }

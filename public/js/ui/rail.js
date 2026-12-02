@@ -3,7 +3,7 @@ import { S } from "../state.js";
 import { el, icon } from "../dom.js";
 import { href } from "../router.js";
 import { flatDocs } from "../model.js";
-import { debounce, plural } from "../util.js";
+import { debounce } from "../util.js";
 
 const closed = new Set();
 const opened = new Set();
@@ -13,7 +13,6 @@ let nodes = {};
 
 const FRESH_MS = 2 * 60 * 1000;
 const label = (n) => n.name.replace(/\.(md|markdown)$/i, "");
-const countOf = (node) => (node.type === "file" ? 1 : node.children.reduce((n, c) => n + countOf(c), 0));
 
 function ancestors(path) {
   const parts = path.split("/").slice(0, -1);
@@ -54,7 +53,6 @@ function dirRow(node, depth, total, active) {
     icon("chevron", 13, { class: "icon caret" }),
     icon("folder", 14),
     el("span", { class: "row-label" }, [node.name]),
-    el("span", { class: "row-count" }, [String(node.count)]),
   ]);
   return el("li", { class: "dir", "data-open": String(open) }, [toggle, open ? list(node.children, depth + 1, total, active) : null]);
 }
@@ -88,7 +86,6 @@ function renderTree() {
   } else {
     body.replaceChildren(list(model.tree, 0, model.docCount, active));
   }
-  nodes.count.textContent = query ? `${filtered().length} of ${model?.docCount ?? 0}` : plural(model?.docCount ?? 0, "doc");
   nodes.scroll.scrollTop = keep;
   requestAnimationFrame(() => {
     const cur = body.querySelector('[aria-current="page"]');
@@ -104,7 +101,7 @@ function renderPins() {
   nodes.pins.replaceChildren(...pins.slice(0, 5).map((p) => el("a", {
     class: "pin", href: href.doc(p.path), title: p.path,
     "aria-current": S.route.name === "doc" && S.route.path === p.path ? "page" : null,
-  }, [icon("book", 13), p.label])));
+  }, [p.label])));
   nodes.pins.hidden = !pins.length;
 }
 
@@ -119,13 +116,11 @@ export function mountRail(root) {
   });
   nodes = {
     pins: el("nav", { class: "rail-pins", "aria-label": "Pinned documents" }),
-    count: el("span", { class: "rail-count" }),
     body: el("nav", { class: "rail-tree", "aria-label": "Documents" }),
   };
   nodes.scroll = el("div", { class: "rail-scroll" }, [nodes.body]);
   root.replaceChildren(
     el("div", { class: "rail-head" }, [
-      el("div", { class: "rail-title" }, [el("span", { class: "eyebrow" }, ["Files"]), nodes.count]),
       el("label", { class: "rail-search" }, [icon("search", 14), input]),
       nodes.pins,
     ]),

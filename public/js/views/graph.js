@@ -2,37 +2,34 @@
  * Works for any view whose nodes have `deps`; the layout engine is in
  * graph/layout.js. */
 import { el, svg } from "../dom.js";
-import { STATE_LABEL } from "../model.js";
 import { layoutGraph } from "../graph/layout.js";
-import { glyph, tag } from "../ui/components.js";
+import { glyph, stateLabel } from "../ui/components.js";
 
 const SATISFIED = new Set(["done", "skipped", "ok"]);
 
 function footOf(node) {
-  if (node.badges?.length) return node.badges[0].text;
-  if (node.day) return node.day.slice(5);
-  return node.group || "";
+  const day = node.day ? node.day.slice(5).replace("-", "/") : null;
+  return [node.tag, day || node.group].filter(Boolean).join(" · ");
 }
 
-function nodeButton(it, node, L, { selected, fresh, onSelect }) {
+function nodeButton(it, node, L, { selected, fresh, onSelect, rich }) {
   const { y, h, layer } = it;
+  const foot = footOf(node);
   return el("button", {
     type: "button",
     class: `node${selected ? " is-selected" : ""}${fresh ? " just-done" : ""}`,
     "data-state": node.state,
     "data-key": node.id,
     style: { left: `${L.colX[layer]}px`, top: `${y - h / 2}px`, width: `${L.colW[layer]}px`, height: `${h}px` },
-    title: node.summary ? `${node.title} — ${node.summary}` : node.title,
+    title: `${node.title} · ${stateLabel(node.state)}${node.summary ? `\n${node.summary}` : ""}`,
     "aria-pressed": String(selected),
+    "aria-label": `${node.title}, ${stateLabel(node.state)}`,
     onclick: () => onSelect(node.id),
   }, [
-    el("span", { class: "node-top" }, [
-      glyph(node.state, 14),
-      el("span", { class: "node-state" }, [STATE_LABEL[node.state] || node.state]),
-      node.tag ? tag(node.tag) : null,
-    ]),
+    glyph(node.state, 14),
     el("span", { class: "node-title" }, [node.title]),
-    el("span", { class: "node-foot" }, [footOf(node)]),
+    rich && node.summary ? el("span", { class: "node-summary" }, [node.summary]) : null,
+    foot ? el("span", { class: "node-foot" }, [foot]) : null,
   ]);
 }
 
@@ -91,12 +88,14 @@ export function renderGraph(view, { selected, justDone, onSelect, width, height 
     id: n.id, order, title: n.title,
     dependencies: n.deps.map((id) => ({ id, satisfied: SATISFIED.has(byId.get(id)?.state) })),
   }));
-  const L = layoutGraph(nodes, Math.max(360, width), Math.max(260, height));
+  // A small graph has room to say what each node is about.
+  const rich = view.nodes.length <= 10 && view.nodes.some((n) => n.summary);
+  const L = layoutGraph(nodes, Math.max(360, width), Math.max(260, height), rich ? { nodeH: 116, minW: 216 } : {});
   const items = L.layers.flatMap((l) => l.filter((it) => !it.dummy));
   const canvas = el("div", { class: "graph-canvas", style: { width: `${L.Wtot}px`, height: `${L.H}px` } }, [
     edgeLayer(L),
     ...items.map((it) => nodeButton(it, byId.get(it.id), L, {
-      selected: it.id === selected, fresh: justDone.has(`${view.id}#${it.id}`), onSelect,
+      selected: it.id === selected, fresh: justDone.has(`${view.id}#${it.id}`), onSelect, rich,
     })),
   ]);
   canvas.style.marginLeft = `${Math.max(0, Math.round((width - L.Wtot) / 2))}px`;

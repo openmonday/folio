@@ -1,8 +1,14 @@
+/* The frame: top bar, then [rail | splitter | main]. When the rail is off,
+ * main takes the whole row; it must never fall into the rail's column. */
 .viewport {
   flex: 1 1 auto; min-height: 0; display: grid;
   grid-template-columns: var(--rail) 9px minmax(0, 1fr);
+  grid-template-areas: "rail split main";
 }
-.viewport[data-rail="off"] { grid-template-columns: 0 0 minmax(0, 1fr); }
+.rail { grid-area: rail; }
+.rail-split { grid-area: split; }
+.main { grid-area: main; }
+.viewport[data-rail="off"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main"; }
 .viewport[data-rail="off"] .rail,
 .viewport[data-rail="off"] .rail-split { display: none; }
 
@@ -10,10 +16,12 @@
 
 .rail-split { position: relative; z-index: 6; cursor: col-resize; touch-action: none; }
 .rail-split::before { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: var(--line); transition: background 120ms, width 120ms, left 120ms; }
-.rail-split:hover::before, .rail-split:focus-visible::before, body.is-resizing .rail-split::before { left: 3px; width: 3px; border-radius: 2px; background: var(--accent); }
+.rail-split:hover::before, .rail-split:focus-visible::before, body.is-resizing .rail-split::before { left: 3px; width: 3px; border-radius: 2px; background: var(--accent-line); }
 
 .main { min-width: 0; overflow-y: auto; outline: none; background: var(--bg); }
 
-.page { max-width: 1080px; margin: 0 auto; padding: 56px 48px 140px; display: flex; flex-direction: column; gap: 48px; }
+.page { max-width: 880px; margin: 0 auto; padding: 64px 48px 160px; display: flex; flex-direction: column; gap: 56px; }
 .page.narrow { max-width: 640px; }
-.page-head h1 { font: 400 34px/1.15 var(--serif); letter-spacing: -0.02em; margin-top: 6px; }
+.page-head { display: flex; flex-direction: column; gap: 8px; }
+.page-head h1 { font: 400 var(--t-2xl)/1.15 var(--display); letter-spacing: -0.015em; }
+.page-sub { color: var(--faint); max-width: 60ch; }

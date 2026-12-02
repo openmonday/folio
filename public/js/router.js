@@ -6,6 +6,7 @@
  *   #/<lens>                   every view of one kind (or the only one)
  *   #/<lens>/<view>            one view
  *   #/<lens>/<view>/<node>     one view with a node selected
+ *   #/_/components             the component gallery
  *   …?v=graph|list|…           presentation of the view
  */
 import { decodePath, encodePath } from "./util.js";
@@ -19,6 +20,7 @@ export function parseHash(hash = location.hash) {
     const path = decodePath(parts.slice(1).join("/"));
     return path ? { name: "doc", path } : { name: "overview" };
   }
+  if (parts[0] === "_") return parts[1] === "components" ? { name: "gallery" } : { name: "overview" };
   const lens = decodePath(parts[0]);
   if (parts.length === 1) return { name: "lens", lens };
   return {
@@ -34,6 +36,7 @@ const q = (mode) => (mode ? `?v=${mode}` : "");
 
 export const href = {
   overview: () => "#/",
+  gallery: () => "#/_/components",
   doc: (path) => `#/doc/${encodePath(path)}`,
   lens: (lens) => `#/${encodeURIComponent(lens)}`,
   view: (view, node = null, mode = null) =>

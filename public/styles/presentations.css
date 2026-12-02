@@ -1,0 +1,48 @@
+/* ---------- board ---------- */
+.board { display: grid; grid-template-columns: repeat(var(--cols), minmax(220px, 1fr)); gap: 20px; overflow-x: auto; padding-bottom: 8px; }
+.board-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.board-head { display: flex; align-items: center; gap: 7px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: var(--t-sm); color: var(--ink-2); }
+.board-cards { display: flex; flex-direction: column; gap: 8px; }
+.board-card {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--bg); text-align: left; cursor: pointer; transition: border-color 120ms, background 120ms;
+}
+.board-card:hover { border-color: var(--accent-line); background: var(--raised); }
+.board-card.is-selected { border-color: var(--accent); }
+.board-card[data-state="active"] { background: var(--accent-wash); border-color: transparent; }
+.board-card:is([data-state="done"], [data-state="dropped"], [data-state="skipped"]) { border-color: transparent; background: var(--sunken); }
+.board-card:is([data-state="done"], [data-state="dropped"]) .board-title { color: var(--faint); }
+.board-title { font-weight: 500; line-height: 1.4; }
+.board-summary { font-size: var(--t-sm); color: var(--faint); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.board-wait { font-size: var(--t-xs); color: var(--ink-2); }
+.board-foot { display: flex; gap: 10px; font-size: var(--t-xs); color: var(--faint); }
+
+/* ---------- table ---------- */
+.table-view { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+.tbl th { padding: 0; text-align: left; font-weight: 400; border-bottom: 1px solid var(--line-2); }
+.tbl th button { display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px 8px 0; border: 0; background: none; color: var(--faint); cursor: pointer; font-size: var(--t-xs); }
+.tbl th button:hover, .tbl th[aria-sort] button { color: var(--ink); }
+.tbl td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: top; }
+.tbl .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl th.is-num button { justify-content: flex-end; width: 100%; }
+.tbl tbody tr { cursor: pointer; transition: background 100ms; }
+.tbl tbody tr:hover { background: var(--sunken); }
+.tbl tbody tr.is-selected { background: var(--accent-wash); }
+.tbl-title { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+.tbl code { font-size: 12px; }
+
+/* ---------- outline ---------- */
+.outline { display: flex; flex-direction: column; }
+.outline li { padding-left: calc(var(--level) * 22px); position: relative; }
+.outline li::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--level) * 22px - 15px); border-left: 1px solid var(--line); }
+.outline li[style*="--level: 0"]::before { display: none; }
+.outline-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 7px 8px; border: 0; border-radius: var(--r-sm);
+  background: none; text-align: left; cursor: pointer; transition: background 100ms;
+}
+.outline-row:hover { background: var(--sunken); }
+.outline-row.is-selected { background: var(--accent-wash); }
+.outline-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.outline-row:is([data-state="done"], [data-state="dropped"], [data-state="skipped"]) .outline-title { color: var(--faint); }
+.outline-also { margin-left: auto; flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-xs); color: var(--muted); }

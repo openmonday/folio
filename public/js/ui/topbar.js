@@ -5,20 +5,21 @@ import { href } from "../router.js";
 import { lensGroups } from "../model.js";
 import { initTheme } from "../theme.js";
 
-const LENS_ICON = { plans: "calendar", issues: "flag", modules: "box" };
 let nodes = {};
 
 export function mountTopbar(root, { onSearch, onToggleRail }) {
   nodes = {
     brand: el("a", { class: "brand", href: href.overview() }, [
-      el("span", { class: "brand-mark" }, [icon("asterisk", 18, { "stroke-width": "2.1" })]),
+      el("span", { class: "brand-mark" }, [icon("asterisk", 16, { "stroke-width": "2.2" })]),
       el("span", { class: "wordmark" }, ["folio"]),
     ]),
     tabs: el("nav", { class: "tabs", "aria-label": "Views" }),
     live: el("div", { class: "live", "data-state": "up", title: "Live: changes to the files appear here on their own." }, [el("i"), el("span", {}, ["Live"])]),
     theme: el("button", { class: "icon-btn", type: "button" }),
     root: el("button", { class: "icon-btn", type: "button", title: "Show or hide files (B)", "aria-label": "Toggle files", onclick: onToggleRail }, [icon("sidebar", 16)]),
-    search: el("button", { class: "icon-btn", type: "button", onclick: onSearch, title: "Search (/ or ⌘K)", "aria-label": "Search" }, [icon("search", 16)]),
+    search: el("button", { class: "search-btn", type: "button", onclick: onSearch, title: "Search (/ or ⌘K)", "aria-label": "Search" }, [
+      icon("search", 14), el("span", {}, ["Search"]), el("kbd", {}, ["⌘K"]),
+    ]),
   };
   root.replaceChildren(
     nodes.root, nodes.brand, nodes.tabs,
@@ -35,17 +36,15 @@ export function setBrand(name, root) {
 
 export function renderTabs() {
   const route = S.route;
-  const tab = (id, label, ic, hash, selected, count) => el("a", {
+  const tab = (id, label, hash, selected) => el("a", {
     class: "tab", href: hash, "aria-current": selected ? "page" : null, "data-tab": id,
-  }, [icon(ic, 15), label, count ? el("span", { class: "tab-count" }, [String(count)]) : null]);
+  }, [label]);
 
-  const tabs = [tab("overview", "Overview", "home", href.overview(), route.name === "overview")];
+  const tabs = [tab("overview", "Overview", href.overview(), route.name === "overview")];
   for (const g of lensGroups()) {
     const single = g.views.length === 1 ? g.views[0] : null;
-    const count = g.views.reduce((n, v) => n + v.nodes.length, 0);
-    tabs.push(tab(g.lens, g.label, LENS_ICON[g.lens] || "layers",
-      single ? href.view(single) : href.lens(g.lens),
-      (route.name === "lens" || route.name === "view") && route.lens === g.lens, count));
+    tabs.push(tab(g.lens, g.label, single ? href.view(single) : href.lens(g.lens),
+      (route.name === "lens" || route.name === "view") && route.lens === g.lens));
   }
   nodes.tabs.replaceChildren(...tabs);
   const cur = nodes.tabs.querySelector('[aria-current="page"]');

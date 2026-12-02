@@ -10,6 +10,7 @@ import { mountRail, renderRail } from "./js/ui/rail.js";
 import { mountTopbar, renderTabs, setBrand } from "./js/ui/topbar.js";
 import { empty } from "./js/ui/components.js";
 import { renderCollection } from "./js/views/collection.js";
+import { renderGallery } from "./js/views/gallery.js";
 import { renderOverview } from "./js/views/overview.js";
 import { renderViewPage } from "./js/views/view.js";
 import { clamp, debounce, storage, store } from "./js/util.js";
@@ -67,6 +68,7 @@ async function render({ keepScroll = false, reloadDoc = true } = {}) {
     case "doc": await renderArticle(page, main); break;
     case "view": renderViewPage(page, viewFor(route.lens, route.slug), route); break;
     case "lens": renderCollection(page, lensGroups().find((g) => g.lens === route.lens)); break;
+    case "gallery": await renderGallery(page); break;
     default: renderOverview(page);
   }
   if (seq !== renderSeq) return;

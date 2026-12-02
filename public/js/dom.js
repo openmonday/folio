@@ -5,7 +5,11 @@ export function el(tag, attrs, kids) {
   for (const [k, v] of Object.entries(attrs || {})) {
     if (v == null || v === false) continue;
     if (k === "class") n.className = v;
-    else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+    else if (k === "style" && typeof v === "object") {
+      for (const [prop, val] of Object.entries(v)) {
+        if (prop.startsWith("--")) n.style.setProperty(prop, val); else n.style[prop] = val;
+      }
+    }
     else if (k === "dataset") Object.assign(n.dataset, v);
     else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
     else n.setAttribute(k, v === true ? "" : v);
@@ -39,10 +43,14 @@ const ICONS = {
   list: "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01",
   calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  columns: "M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z",
+  outline: "M4 6h10M8 12h12M8 18h12M4 6v12",
+  table: "M3 5h18v14H3zM3 10h18M9 10v9",
   file: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
   folder: "M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z",
   chevron: "M9 6l6 6-6 6",
   chevronDown: "M6 9l6 6 6-6",
+  chevronUp: "M6 15l6-6 6 6",
   x: "M6 6l12 12M18 6L6 18",
   check: "M5 12.5l4.5 4.5L19 7.5",
   arrowLeft: "M19 12H5M11 6l-6 6 6 6",

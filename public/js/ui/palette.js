@@ -1,5 +1,4 @@
 /* Command palette: jump to any view, node, or document by typing. */
-import { S } from "../state.js";
 import { el, icon } from "../dom.js";
 import { href } from "../router.js";
 import { flatDocs, lensGroups, views } from "../model.js";
@@ -52,12 +51,13 @@ function highlight(text, marks) {
 }
 
 function candidates() {
-  const out = [{ kind: "page", title: "Overview", hint: "Dashboard", hash: href.overview(), ic: "home", group: "Go to" }];
+  const out = [{ kind: "page", title: "Overview", hint: "What to do next", hash: href.overview(), ic: "home", group: "Go to" }];
   for (const g of lensGroups()) {
     for (const v of g.views) {
-      out.push({ kind: "page", title: v.title, hint: `${g.label} · ${v.nodes.length} ${v.nodes.length === 1 ? v.noun[0] : v.noun[1]}`, hash: href.view(v), ic: "layers", group: "Go to" });
+      out.push({ kind: "page", title: v.title, hint: g.label, hash: href.view(v), ic: "layers", group: "Go to" });
     }
   }
+  out.push({ kind: "page", title: "Components", hint: "Every presentation and block a lens file can use", hash: href.gallery(), ic: "grid", group: "Go to", late: true });
   for (const v of views()) {
     for (const n of v.nodes) {
       out.push({ kind: "node", title: n.title, hint: `${v.title} · ${n.id}`, hash: href.view(v, n.id), state: n.state, group: "Items", extra: n.summary || "" });
@@ -71,11 +71,7 @@ function candidates() {
 
 function search(q) {
   const all = candidates();
-  if (!q) return all.filter((c) => c.kind === "page").concat(
-    (S.model?.recent || []).slice(0, 6).map((r) => ({
-      kind: "doc", title: r.path.split("/").pop().replace(/\.(md|markdown)$/i, ""), hint: r.path, hash: href.doc(r.path), ic: "clock", group: "Recently changed",
-    })),
-  );
+  if (!q) return all.filter((c) => c.kind === "page" && !c.late);
   const scored = [];
   for (const c of all) {
     const a = fuzzy(q, c.title);

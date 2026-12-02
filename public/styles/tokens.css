@@ -1,7 +1,10 @@
-/* Design tokens: warm paper, ink, and one clay accent. Hairlines, no shadows. */
+/* Design tokens: warm paper, ink, one clay accent. Hairlines, no shadows.
+ *
+ * Type uses the locally installed Anthropic families, with LXGW WenKai for
+ * every Chinese glyph (the Anthropic fonts carry none, so the browser falls
+ * through to it character by character). No @font-face, no font requests. */
 :root {
   --bg: #faf9f5;
-  --surface: #faf9f5;
   --raised: #fffefb;
   --sunken: #f3f1ea;
   --hover: #efede5;
@@ -10,62 +13,63 @@
   --faint: #6b6a64;
   --muted: #b0aea5;
   --line: #e8e6dc;
-  --line-2: #d4d1c5;
+  --line-2: #d6d3c8;
 
   --accent: #d97757;
-  --accent-ink: #a9532f;
-  --accent-wash: #f6e7df;
-  --accent-line: #ecc3b0;
+  --accent-ink: #b0583a;
+  --accent-wash: #f5e8e0;
+  --accent-line: #ebc6b5;
 
   --s-done: #788c5d;
-  --s-active: #c6613f;
+  --s-active: #d97757;
   --s-ready: #3d3d3a;
   --s-waiting: #8a8880;
   --s-skipped: #b0aea5;
   --s-unknown: #b4452f;
-  --s-breach: #b4452f;
-
-  --wash-done: #eef1e6;
-  --wash-active: #f8ebe4;
-  --wash-ready: #f3f1ea;
-  --wash-waiting: #f3f1ea;
-  --wash-unknown: #f8e6e0;
 
   --warn: #a9622b;
-  --warn-wash: #f8ebd9;
+  --warn-wash: #f7ecdc;
   --bad: #b4452f;
-  --bad-wash: #f8e6e0;
+  --bad-wash: #f8e7e1;
   --good: #5f7148;
-  --good-wash: #eef1e6;
+  --good-wash: #edf0e5;
 
-  --edge: #a9a69c;
-  --edge-done: #d9d6ca;
+  --edge: #b3b0a6;
+  --edge-done: #dcd9ce;
 
   --syntax-comment: #8a877e;
-  --syntax-keyword: #a9532f;
+  --syntax-keyword: #b0583a;
   --syntax-string: #5f7148;
   --syntax-number: #4f7398;
   --syntax-title: #141413;
   --syntax-attrs: #8a5a2b;
   --syntax-meta: #6b6a64;
-  --syntax-deletion: #a9532f;
-  --syntax-addition: #5f7148;
 
-  --shadow-1: none;
-  --shadow-2: 0 4px 20px rgba(20, 20, 19, 0.06);
-  --shadow-3: 0 20px 56px rgba(20, 20, 19, 0.16), 0 2px 8px rgba(20, 20, 19, 0.06);
-  --scrim: rgba(20, 20, 19, 0.28);
+  --shadow-pop: 0 18px 48px rgba(20, 20, 19, 0.14), 0 2px 6px rgba(20, 20, 19, 0.05);
+  --scrim: rgba(20, 20, 19, 0.24);
 
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "Noto Serif SC", Georgia, ui-serif, serif;
-  --sans-text: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
-  --sans-display: var(--serif);
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  /* Families. Chinese falls through to LXGW WenKai in every role. */
+  --sans: "Anthropic Sans Text", "LXGW WenKai", "PingFang SC", -apple-system, system-ui, sans-serif;
+  --display: "Anthropic Serif Display", "LXGW WenKai", "Songti SC", Georgia, serif;
+  --serif: "Anthropic Serif Text", "LXGW WenKai", "Songti SC", Georgia, serif;
+  --mono: "Anthropic Mono Web", "LXGW WenKai Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --r-sm: 5px;
+  /* One type scale. Everything on the page uses one of these sizes. */
+  --t-xs: 12px;     /* captions, labels */
+  --t-sm: 13px;     /* secondary UI */
+  --t-ui: 14px;     /* UI */
+  --t-md: 16px;     /* emphasised UI */
+  --t-prose: 17px;  /* reading */
+  --t-lg: 20px;     /* section titles */
+  --t-xl: 24px;     /* panel titles, prose h2 */
+  --t-2xl: 32px;    /* page titles */
+  --t-3xl: 40px;    /* the overview title */
+
+  --r-sm: 6px;
   --r-md: 8px;
-  --r-lg: 10px;
+  --r-lg: 12px;
   --topbar: 48px;
-  --rail: 280px;
+  --rail: 272px;
   --measure: 700px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -75,58 +79,47 @@
 /* Warm charcoal counterpart. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #1b1a17;
-  --surface: #1b1a17;
-  --raised: #211f1b;
-  --sunken: #23221d;
-  --hover: #2a2823;
-  --ink: #e9e6df;
-  --ink-2: #c7c4b8;
-  --faint: #9a978c;
+  --bg: #1d1c19;
+  --raised: #24231f;
+  --sunken: #262520;
+  --hover: #2c2a25;
+  --ink: #ebe8e0;
+  --ink-2: #c9c6ba;
+  --faint: #9c998e;
   --muted: #6f6c63;
-  --line: #34322c;
-  --line-2: #4b4841;
+  --line: #33312b;
+  --line-2: #47443d;
 
   --accent: #e08b6b;
-  --accent-ink: #e3a084;
-  --accent-wash: #3a2922;
+  --accent-ink: #eba386;
+  --accent-wash: #3a2a22;
   --accent-line: #6d4a3d;
 
   --s-done: #9ab17c;
-  --s-active: #ed9a78;
-  --s-ready: #c7c4b8;
+  --s-active: #e5916f;
+  --s-ready: #c9c6ba;
   --s-waiting: #8f8c82;
   --s-skipped: #6f6c63;
   --s-unknown: #f08a74;
-  --s-breach: #f08a74;
-
-  --wash-done: #22281d;
-  --wash-active: #30231d;
-  --wash-ready: #23221d;
-  --wash-waiting: #1f1e1a;
-  --wash-unknown: #33211c;
 
   --warn: #e3a672;
   --warn-wash: #302518;
   --bad: #f08a74;
-  --bad-wash: #33211c;
+  --bad-wash: #35221d;
   --good: #b3c797;
-  --good-wash: #22281d;
+  --good-wash: #23291e;
 
-  --edge: #57544b;
+  --edge: #5c5950;
   --edge-done: #3a3832;
 
   --syntax-comment: #918e84;
-  --syntax-keyword: #e3a084;
+  --syntax-keyword: #eba386;
   --syntax-string: #b3c797;
   --syntax-number: #a8c8ec;
   --syntax-title: #f1efe7;
   --syntax-attrs: #dbb276;
   --syntax-meta: #b0aea5;
-  --syntax-deletion: #e3a084;
-  --syntax-addition: #b3c797;
 
-  --shadow-2: 0 4px 20px rgba(0, 0, 0, 0.35);
-  --shadow-3: 0 20px 56px rgba(0, 0, 0, 0.6);
-  --scrim: rgba(0, 0, 0, 0.55);
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.5);
 }

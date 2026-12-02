@@ -1,8 +1,7 @@
 /* folio — visual system.
- * Quiet warm-neutral surfaces, one indigo accent, hairlines instead of boxes.
- * Status colours are paired with a glyph shape so colour never carries meaning
- * alone. Rules are split by responsibility; the import order is the cascade
- * order, and responsive.css stays last. */
+ * Warm paper, ink, and one clay accent; hairlines instead of boxes; one type
+ * scale (tokens.css). Status colour always comes with a glyph shape. The
+ * import order is the cascade order, and responsive.css stays last. */
 @import url("./styles/tokens.css");
 @import url("./styles/base.css");
 @import url("./styles/topbar.css");
@@ -11,7 +10,9 @@
 @import url("./styles/components.css");
 @import url("./styles/overview.css");
 @import url("./styles/views.css");
+@import url("./styles/presentations.css");
 @import url("./styles/graph.css");
 @import url("./styles/article.css");
 @import url("./styles/palette.css");
+@import url("./styles/gallery.css");
 @import url("./styles/responsive.css");
