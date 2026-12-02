@@ -7,36 +7,39 @@ import { daysBetween, fmtDay, plural, today } from "../util.js";
 
 /* ---------- status ---------- */
 
-/** A small status glyph; shape (not just colour) carries the state. */
+/** A small line glyph; shape (not just colour) carries the state. Every
+ * mark is drawn with the same thin stroke, nothing is filled solid except the
+ * half of "in progress". */
 export function glyph(kind, size = 14) {
   const s = svg("svg", {
     class: "glyph", "data-kind": kind, viewBox: "0 0 16 16",
     width: size, height: size, "aria-hidden": "true", focusable: "false",
   });
   const ring = (cls = "") => svg("circle", { cx: 8, cy: 8, r: 6.25, class: `g-ring${cls}` });
+  const mark = (d) => svg("path", { d, class: "g-mark" });
   switch (kind) {
     case "done":
     case "ok":
-      s.append(svg("circle", { cx: 8, cy: 8, r: 7, class: "g-fill" }), svg("path", { d: "M4.9 8.2l2.1 2.1 4.2-4.5", class: "g-knock" }));
+      s.append(ring(), mark("M5.4 8.2l1.8 1.8 3.4-3.7"));
       break;
     case "active":
-      s.append(ring(), svg("path", { d: "M8 3.5a4.5 4.5 0 0 1 0 9z", class: "g-fill" }));
+      s.append(ring(), svg("path", { d: "M8 4.25a3.75 3.75 0 0 1 0 7.5z", class: "g-fill" }));
       break;
     case "ready":
-      s.append(ring(), svg("circle", { cx: 8, cy: 8, r: 2.2, class: "g-fill" }));
+      s.append(ring());
       break;
     case "waiting":
       s.append(ring(" g-dash"));
       break;
     case "breach":
-      s.append(svg("circle", { cx: 8, cy: 8, r: 7, class: "g-fill" }), svg("path", { d: "M8 4.4v4.2M8 11.1h.01", class: "g-knock" }));
+      s.append(ring(), mark("M8 5v3.4M8 10.9v.1"));
       break;
     case "skipped":
     case "dropped":
-      s.append(ring(" g-dash"), svg("path", { d: "M5 8h6", class: "g-ring", fill: "none" }));
+      s.append(ring(" g-dash"), mark("M5.5 8h5"));
       break;
     default:
-      s.append(ring(" g-dash"), svg("circle", { cx: 8, cy: 8, r: 1.5, class: "g-fill" }));
+      s.append(ring(" g-dash"), mark("M8 7.9v.2"));
   }
   return s;
 }
@@ -53,12 +56,14 @@ export function dots(states, { size = 10 } = {}) {
   return el("span", { class: "dots", role: "img", "aria-label": summaryText(countStates(states)), title: summaryText(countStates(states)) }, states.map((s) => glyph(s, size)));
 }
 
-/** How a view stands, without numbers: glyphs when they fit, a stacked bar when they don't. */
+/** How a view stands, in words: "6 healthy · 1 breach". Problems are tinted. */
 export function shape(states) {
-  const bar = stateBar(countStates(states), states.length, { height: 6 });
-  bar.classList.add("is-shape");
-  bar.title = summaryText(countStates(states));
-  return bar;
+  const counts = countStates(states);
+  const keys = BAR_ORDER.filter((k) => counts[k]);
+  return el("span", { class: "shape", title: summaryText(counts) }, keys.flatMap((k, i) => [
+    i ? el("span", { class: "shape-sep" }, ["·"]) : null,
+    el("span", { "data-state": k }, [`${counts[k]} ${stateLabel(k).toLowerCase()}`]),
+  ]).filter(Boolean));
 }
 
 export function legend(states) {

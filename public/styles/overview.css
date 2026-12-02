@@ -2,16 +2,15 @@
 .ov-head h1 { font: 400 var(--t-3xl)/1.1 var(--display); letter-spacing: -0.02em; }
 .ov-sub { color: var(--faint); }
 
-/* The one thing in focus. */
-.focus { display: flex; flex-direction: column; gap: 10px; padding: 32px 36px 30px; border-radius: var(--r-lg); background: var(--sunken); }
-.focus-why { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; font-size: var(--t-sm); color: var(--ink-2); }
+/* The one thing in focus: no box, just type. */
+.page.overview { max-width: 720px; gap: 48px; }
+.focus { display: flex; flex-direction: column; gap: 10px; }
+.focus-why { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: var(--t-sm); color: var(--faint); transition: color 120ms; }
+.focus-why:hover { color: var(--accent-ink); }
 .focus[data-state="active"] .focus-why { color: var(--accent-ink); }
-.focus-title { font: 400 var(--t-xl)/1.3 var(--display); letter-spacing: -0.01em; }
+.focus-title { font: 400 var(--t-2xl)/1.2 var(--display); letter-spacing: -0.015em; }
 .focus-title a:hover { color: var(--accent-ink); }
-.focus-summary { max-width: 62ch; color: var(--ink-2); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.focus-then { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: var(--t-sm); }
-.focus-then .chip { background: var(--bg); }
-.focus-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.focus-summary { max-width: 60ch; color: var(--faint); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Rows of links: next items, recent files. */
 .rows { display: flex; flex-direction: column; }
@@ -23,10 +22,10 @@
 .row-link-aside { margin-left: auto; flex: none; font-size: var(--t-xs); color: var(--faint); }
 .row-link .tag { margin-left: -4px; }
 
-/* Views as rows: title, one line of progress, a thin meter. */
+/* Views as rows: title, then a thin meter on the same line. */
 .view-rows { display: flex; flex-direction: column; }
-.view-row { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 18px; border-bottom: 1px solid var(--line); }
-.view-row .state-bar { width: min(100%, 360px); }
+.view-row { display: flex; align-items: center; gap: 24px; min-height: 40px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.view-row .shape { flex: none; margin-left: auto; font-size: var(--t-xs); }
 .view-rows li:first-child .view-row { border-top: 1px solid var(--line); }
-.view-row-title { font: 400 var(--t-lg)/1.3 var(--display); transition: color 120ms; }
+.view-row-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 120ms; }
 .view-row:hover .view-row-title { color: var(--accent-ink); }

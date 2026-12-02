@@ -6,9 +6,14 @@
 .glyph[data-kind="unknown"], .glyph[data-kind="breach"] { color: var(--s-unknown); }
 .glyph[data-kind="skipped"], .glyph[data-kind="dropped"] { color: var(--s-skipped); }
 .g-fill { fill: currentColor; }
-.g-ring { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.g-ring { fill: none; stroke: currentColor; stroke-width: 1.25; }
 .g-dash { stroke-dasharray: 2.2 2.1; }
-.g-knock { fill: none; stroke: var(--bg); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.g-mark { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.shape { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: var(--t-sm); color: var(--faint); }
+.shape-sep { color: var(--muted); }
+.shape [data-state="active"] { color: var(--accent-ink); }
+.shape :is([data-state="breach"], [data-state="unknown"]) { color: var(--bad); }
 
 .state-badge { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); }
 .state-badge[data-state="done"], .state-badge[data-state="ok"] { color: var(--good); }

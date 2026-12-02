@@ -6,19 +6,17 @@ import { glyph, stateLabel } from "../ui/components.js";
 import { fmtDay } from "../util.js";
 
 const sorts = new Map();
-const STATE_RANK = ["active", "ready", "waiting", "unknown", "breach", "ok", "done", "skipped", "dropped"];
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 function columns(view) {
   const has = (k) => view.nodes.some((n) => n[k]);
   const metaLabels = [...new Set(view.nodes.flatMap((n) => n.meta.filter((m) => m.value != null && !["Day", "Module"].includes(m.label)).map((m) => m.label)))];
   return [
-    { key: "title", label: "Title", get: (n) => n.title, cell: (n) => el("span", { class: "tbl-title" }, [glyph(n.state, 13), n.title]) },
-    { key: "state", label: "State", get: (n) => STATE_RANK.indexOf(n.state), cell: (n) => stateLabel(n.state) },
+    { key: "title", label: "Title", get: (n) => n.title, cell: (n) => el("span", { class: "tbl-title", title: stateLabel(n.state) }, [glyph(n.state, 14), n.title]) },
     has("group") ? { key: "group", label: "Group", get: (n) => n.group || "", cell: (n) => n.group || "" } : null,
     has("day") ? { key: "day", label: "Day", get: (n) => n.day || "", cell: (n) => (n.day ? fmtDay(n.day) : "") } : null,
     has("tag") ? { key: "tag", label: "Kind", get: (n) => n.tag || "", cell: (n) => n.tag || "" } : null,
-    { key: "deps", label: "Needs", get: (n) => n.deps.length, cell: (n) => (n.deps.length ? String(n.deps.length) : ""), num: true },
+    { key: "deps", label: "Needs", get: (n) => n.deps.length, cell: (n) => (n.deps.length ? String(n.deps.length) : "—"), num: true },
     ...metaLabels.slice(0, 2).map((label) => ({
       key: `meta:${label}`, label,
       get: (n) => n.meta.find((m) => m.label === label)?.value || "",

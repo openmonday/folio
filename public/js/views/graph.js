@@ -7,14 +7,18 @@ import { glyph, stateLabel } from "../ui/components.js";
 
 const SATISFIED = new Set(["done", "skipped", "ok"]);
 
-function footOf(node) {
+// The quiet line under a title: where it lives, when, and what is worth noticing.
+function footOf(node, rich) {
   const day = node.day ? node.day.slice(5).replace("-", "/") : null;
-  return [node.tag, day || node.group].filter(Boolean).join(" · ");
+  const parts = [node.tag, day || node.group].filter(Boolean).map((t) => el("span", {}, [t]));
+  // Only flags and progress; counts of entries belong in the detail panel.
+  if (rich) for (const b of (node.badges || []).filter((x) => x.tone !== "neutral" || /\d+\/\d+/.test(x.text))) parts.push(el("span", { "data-tone": b.tone }, [b.text]));
+  return parts.length ? parts : null;
 }
 
 function nodeButton(it, node, L, { selected, fresh, onSelect, rich }) {
   const { y, h, layer } = it;
-  const foot = footOf(node);
+  const foot = footOf(node, rich);
   return el("button", {
     type: "button",
     class: `node${selected ? " is-selected" : ""}${fresh ? " just-done" : ""}`,
@@ -28,8 +32,8 @@ function nodeButton(it, node, L, { selected, fresh, onSelect, rich }) {
   }, [
     glyph(node.state, 14),
     el("span", { class: "node-title" }, [node.title]),
-    rich && node.summary ? el("span", { class: "node-summary" }, [node.summary]) : null,
-    foot ? el("span", { class: "node-foot" }, [foot]) : null,
+    rich && node.summary ? el("span", { class: "node-summary", style: { "-webkit-line-clamp": String(3 - (it.lines || 1)) } }, [node.summary]) : null,
+    foot ? el("span", { class: "node-foot" }, foot) : null,
   ]);
 }
 
@@ -89,8 +93,8 @@ export function renderGraph(view, { selected, justDone, onSelect, width, height 
     dependencies: n.deps.map((id) => ({ id, satisfied: SATISFIED.has(byId.get(id)?.state) })),
   }));
   // A small graph has room to say what each node is about.
-  const rich = false;
-  const L = layoutGraph(nodes, Math.max(360, width), Math.max(260, height), rich ? { nodeH: 116, minW: 216 } : {});
+  const rich = view.nodes.length <= 12 && view.nodes.some((n) => n.summary);
+  const L = layoutGraph(nodes, Math.max(360, width), Math.max(260, height), rich ? { nodeH: 104, minW: 232 } : { compactH: 60 });
   const items = L.layers.flatMap((l) => l.filter((it) => !it.dummy));
   const canvas = el("div", { class: "graph-canvas", style: { width: `${L.Wtot}px`, height: `${L.H}px` } }, [
     edgeLayer(L),

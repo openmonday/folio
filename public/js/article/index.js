@@ -6,7 +6,7 @@ import { href } from "../router.js";
 import { contextsFor, siblingsOf } from "../model.js";
 import { empty, facts } from "../ui/components.js";
 import { baseName } from "../util.js";
-import { contextStrip } from "./context.js";
+import { contextState, contextTabs, trimTitle } from "./context.js";
 import { bindAnchors, renderMarkdown } from "./markdown.js";
 import { buildToc } from "./toc.js";
 
@@ -89,7 +89,8 @@ export async function renderArticle(host, scroller) {
 
   // The first H1 is the page title; the body starts below it.
   const h1 = body.querySelector("h1");
-  const title = h1 ? h1.textContent.replace(/#$/, "").trim() : stem(path);
+  const raw = h1 ? h1.textContent.replace(/#$/, "").trim() : stem(path);
+  const title = contexts.length ? trimTitle(raw, contexts[0], path) : raw;
   if (h1) h1.remove();
 
   const prose = el("div", { class: "prose" });
@@ -99,8 +100,8 @@ export async function renderArticle(host, scroller) {
 
   host.replaceChildren(el("div", { class: `article-page${toc ? " has-toc" : ""}` }, [
     el("article", { class: "article" }, [
-      el("h1", { class: "doc-title", title: path }, [title]),
-      ...contexts.map((c) => contextStrip(c, path)),
+      el("h1", { class: "doc-title", title: path }, [title, contexts[0] ? contextState(contexts[0]) : null]),
+      contexts[0] ? contextTabs(contexts[0], path) : null,
       !contexts.length && fields.length ? el("div", { class: "doc-fields" }, [facts(fields)]) : null,
       contexts.length ? null : properties(doc.meta),
       prose,

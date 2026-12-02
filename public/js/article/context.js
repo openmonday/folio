@@ -1,30 +1,28 @@
-/* The strip under a document's title when the document belongs to a view:
- * its state (which links to the view), its sibling documents, and what it
- * waits on or unblocks. Everything else lives in the view's detail panel. */
+/* What a document shows when it belongs to a view: a quiet state line above
+ * its title (linking to the view) and, below the title, tabs for its sibling
+ * documents. Dependencies live in the view's detail panel. */
 import { el } from "../dom.js";
 import { href } from "../router.js";
-import { dependentsOf, nodeOf } from "../model.js";
-import { chips, glyph, stateLabel, tabs } from "../ui/components.js";
+import { glyph, stateLabel, tabs } from "../ui/components.js";
 
-const linked = (view, ids) => chips(ids.slice(0, 8).map((id) => {
-  const n = nodeOf(view, id);
-  const doc = n?.docs[0]?.path;
-  return { title: n?.title || id, state: n?.state || "unknown", href: doc ? href.doc(doc) : n ? href.view(view, id) : null };
-}));
-
-export function contextStrip({ view, node }, path) {
-  const needs = node.deps;
-  const unblocks = dependentsOf(view, node.id).map((n) => n.id);
-  return el("section", { class: "doc-context", "data-state": node.state, "aria-label": `${view.lensLabel} item` }, [
-    el("div", { class: "doc-context-top" }, [
-      el("a", { class: "doc-context-state", "data-state": node.state, href: href.view(view, node.id), title: `Show in ${view.title}` }, [
-        glyph(node.state, 13), stateLabel(node.state),
-      ]),
-      node.docs.length > 1 ? tabs(node.docs.map((d) => ({ label: d.label, href: href.doc(d.path), current: d.path === path, title: d.path })), { label: "Documents" }) : null,
-    ]),
-    needs.length || unblocks.length ? el("dl", { class: "doc-context-rels" }, [
-      needs.length ? el("div", {}, [el("dt", {}, ["After"]), el("dd", {}, [linked(view, needs)])]) : null,
-      unblocks.length ? el("div", {}, [el("dt", {}, ["Before"]), el("dd", {}, [linked(view, unblocks)])]) : null,
-    ]) : null,
+/** A glyph beside the title: the item's state, linking to it in its view. */
+export function contextState({ view, node }) {
+  return el("a", { class: "doc-title-state", "data-state": node.state, href: href.view(view, node.id), title: `${stateLabel(node.state)} · show in ${view.title}`, "aria-label": `${stateLabel(node.state)}, show in ${view.title}` }, [
+    glyph(node.state, 16),
   ]);
+}
+
+export function contextTabs({ node }, path) {
+  if (node.docs.length < 2) return null;
+  return el("div", { class: "doc-context" }, [
+    tabs(node.docs.map((d) => ({ label: d.label, href: href.doc(d.path), current: d.path === path, title: d.path })), { label: "Documents" }),
+  ]);
+}
+
+/** "Export a view: interface" reads as "Export a view" under an Interface tab. */
+export function trimTitle(title, { node }, path) {
+  const doc = node.docs.find((d) => d.path === path);
+  if (!doc) return title;
+  const m = title.match(/^(.*?)\s*[:：—–-]\s*([^:：—–-]+)$/);
+  return m && m[2].trim().toLowerCase() === doc.label.toLowerCase() ? m[1] : title;
 }

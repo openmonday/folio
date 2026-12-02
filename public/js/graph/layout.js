@@ -62,7 +62,7 @@ function columnWidths(layers, font, minW = GR.minW) {
  * of the form { id, satisfied }. An optional busLabel on the source node
  * supplies the text for long edges. Each item exposes its input as `node`.
  */
-function layoutGraph(nodes, availW, availH, { nodeH = GR.h, minW = GR.minW } = {}) {
+function layoutGraph(nodes, availW, availH, { nodeH = GR.h, minW = GR.minW, compactH = 0 } = {}) {
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const layerOf = new Map();
   const visiting = new Set();
@@ -130,6 +130,12 @@ function layoutGraph(nodes, availW, availH, { nodeH = GR.h, minW = GR.minW } = {
   // Columns get their own width, so short titles do not pay for long ones.
   const font = graphFont();
   const colW = columnWidths(layers, font, minW);
+  for (const [i, l] of layers.entries()) for (const it of l) it.lines = Math.min(2, lineCount(it.node.title, colW[i] - GR.padX * 2 - GR.glyphW - 2, font));
+  // Short titles need no second line: shrink every card to one.
+  if (compactH && layers.every((l, i) => l.every((it) => lineCount(it.node.title, colW[i] - GR.padX * 2 - GR.glyphW - 2, font) === 1))) {
+    nodeH = compactH;
+    for (const it of items.values()) it.h = nodeH;
+  }
   const sumW = colW.reduce((a, b) => a + b, 0);
   const gapCount = Math.max(0, nL - 1);
 

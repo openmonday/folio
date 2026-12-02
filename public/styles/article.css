@@ -1,18 +1,17 @@
-.article-page { display: grid; grid-template-columns: minmax(0, var(--measure)); justify-content: center; gap: 72px; padding: 48px 48px 180px; }
-.article-page.has-toc { grid-template-columns: minmax(0, var(--measure)) 200px; }
+.article-page { display: grid; grid-template-columns: minmax(0, var(--measure)); justify-content: center; gap: 72px; padding: 32px 48px 180px; }
+/* The article stays centred; the contents float in the right margin. */
+.article-page.has-toc { grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(168px, 1fr); gap: 56px; }
+.article-page.has-toc > .article { grid-column: 2; }
+.article-page.has-toc > .toc { grid-column: 3; width: 100%; max-width: 200px; }
 .article { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 
-.doc-title { font: 400 var(--t-2xl)/1.2 var(--display); letter-spacing: -0.015em; margin-top: 24px; }
+.doc-title { font: 400 var(--t-2xl)/1.2 var(--display); letter-spacing: -0.015em; margin-top: 8px; }
+.doc-title-state { display: inline-flex; vertical-align: 0.12em; margin-left: 10px; opacity: 0.7; transition: opacity 120ms; }
+.doc-title-state:hover { opacity: 1; }
 
-/* The item a document belongs to: one quiet block, read top to bottom. */
-.doc-context { display: flex; flex-direction: column; gap: 14px; margin-top: -8px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-.doc-context-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 28px; font-size: var(--t-sm); }
-.doc-context-state { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); transition: color 120ms; }
-.doc-context-state[data-state="active"] { color: var(--accent-ink); }
-.doc-context-state:hover { color: var(--accent-ink); }
-.doc-context-rels { display: flex; flex-direction: column; gap: 8px; font-size: var(--t-sm); }
-.doc-context-rels > div { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: baseline; }
-.doc-context-rels dt { color: var(--faint); }
+/* The item a document belongs to: its state beside the title, its documents below. */
+.doc-context { margin-top: -8px; border-bottom: 1px solid var(--line); }
+.doc-context .tabs-inline { margin-bottom: -1px; }
 .doc-fields { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 
 .props { font-size: var(--t-sm); }
@@ -23,7 +22,7 @@
 .props .facts { margin-top: 12px; padding-left: 12px; border-left: 1px solid var(--line); }
 
 /* ---------- TOC ---------- */
-.toc { position: sticky; top: 32px; align-self: start; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - var(--topbar) - 64px); overflow-y: auto; margin-top: 64px; }
+.toc { position: sticky; top: 32px; align-self: start; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - var(--topbar) - 64px); overflow-y: auto; margin-top: 48px; }
 .toc ul { display: flex; flex-direction: column; border-left: 1px solid var(--line); }
 .toc-link { display: block; margin-left: -1px; padding: 4px 0 4px 13px; border-left: 1px solid transparent; font-size: var(--t-sm); line-height: 1.4; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 120ms, border-color 120ms; }
 .toc-link:hover { color: var(--ink); }
@@ -58,7 +57,7 @@
 .prose img { max-width: 100%; height: auto; border-radius: var(--r-md); }
 .prose strong { font-weight: 600; }
 .prose blockquote { margin: 0 0 1em; padding: 0 0 0 16px; border-left: 2px solid var(--line-2); color: var(--ink-2); }
-.prose :not(pre) > code { padding: 0.1em 0.35em; border-radius: 5px; background: var(--sunken); font-size: 0.82em; color: var(--ink); }
+.prose :not(pre) > code { padding: 0.05em 0.3em; border-radius: 4px; background: var(--sunken); font-size: 0.8em; color: var(--ink-2); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .prose mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; padding: 0 2px; border-radius: 3px; }
 .prose details { margin: 0 0 1em; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-md); }
 .prose summary { cursor: pointer; font-family: var(--sans); font-size: var(--t-ui); font-weight: 500; }

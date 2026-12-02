@@ -46,3 +46,12 @@
 .outline-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .outline-row:is([data-state="done"], [data-state="dropped"], [data-state="skipped"]) .outline-title { color: var(--faint); }
 .outline-also { margin-left: auto; flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-xs); color: var(--muted); }
+.tbl td { padding: 11px 16px 11px 0; color: var(--faint); }
+.tbl td:first-child { width: 100%; }
+.tbl td:not(:first-child), .tbl th:not(:first-child) { white-space: nowrap; }
+.tbl tbody tr:hover { background: none; }
+.tbl tbody tr:hover .tbl-title { color: var(--accent-ink); }
+.tbl tbody tr.is-selected .tbl-title { color: var(--accent-ink); }
+.tbl tbody tr.is-selected { background: none; }
+.tbl tbody tr[data-state="done"] .tbl-title { color: var(--faint); }
+.tbl-title { transition: color 120ms; }

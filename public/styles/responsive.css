@@ -1,5 +1,6 @@
 @media (max-width: 1280px) {
   .article-page.has-toc { grid-template-columns: minmax(0, var(--measure)); }
+  .article-page.has-toc > .article { grid-column: auto; }
   .toc { display: none; }
 }
 
@@ -27,8 +28,6 @@
   .list-day { display: none; }
   .prose { font-size: 16px; }
   .heading-anchor { display: none; }
-  .doc-context-rels > div { grid-template-columns: 1fr; gap: 6px; }
-  .view-sub .state-bar { width: 100%; }
   .outline-also { display: none; }
   .rows .row-link-aside { display: none; }
   .rows .row-link-title { flex: 1; }

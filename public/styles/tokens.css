@@ -50,7 +50,7 @@
 
   /* Families. Chinese falls through to LXGW WenKai in every role. */
   --sans: "Anthropic Sans Text", "LXGW WenKai", "PingFang SC", -apple-system, system-ui, sans-serif;
-  --display: "Anthropic Serif Display", "LXGW WenKai", "Songti SC", Georgia, serif;
+  --display: "Anthropic Serif Text", "LXGW WenKai", "Songti SC", Georgia, serif;
   --serif: "Anthropic Serif Text", "LXGW WenKai", "Songti SC", Georgia, serif;
   --mono: "Anthropic Mono Web", "LXGW WenKai Mono", ui-monospace, "SF Mono", Menlo, monospace;
 

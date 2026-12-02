@@ -32,11 +32,8 @@ export function renderViewPage(host, view, route) {
   const selected = route.node && nodeOf(view, route.node) ? route.node : null;
   const node = selected && nodeOf(view, selected);
   const select = (id) => { setQuiet(href.view(view, id, mode)); window.dispatchEvent(new HashChangeEvent("hashchange")); };
-  const open = (id) => {
-    const doc = view.open === "doc" && nodeOf(view, id)?.docs[0];
-    if (doc) location.hash = href.doc(doc.path);
-    else select(id === selected ? null : id);
-  };
+  // Clicking a node opens its detail panel; the panel links to its documents.
+  const open = (id) => select(id === selected ? null : id);
   const ctx = { selected, justDone: S.justDone, onSelect: open };
 
   const offered = view.presentations.filter(known);
@@ -94,5 +91,14 @@ export function renderViewPage(host, view, route) {
     observer.observe(body.parentElement);
   }
   document.title = `${view.title} · ${S.model?.app ?? ""}`;
-  requestAnimationFrame(() => body.querySelector(".is-selected")?.scrollIntoView({ block: "nearest", inline: "nearest" }));
+  // Bring a deep-linked node into view, but never move the page under a click:
+  // only scroll when the selected node is entirely off screen.
+  requestAnimationFrame(() => {
+    const it = body.querySelector(".is-selected");
+    if (!it) return;
+    const r = it.getBoundingClientRect();
+    const port = document.getElementById("main")?.getBoundingClientRect() || { top: 0, bottom: innerHeight, left: 0, right: innerWidth };
+    const hidden = r.bottom < port.top || r.top > port.bottom || r.right < port.left || r.left > port.right;
+    if (hidden) it.scrollIntoView({ block: "center", inline: "center" });
+  });
 }

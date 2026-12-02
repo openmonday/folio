@@ -1,10 +1,10 @@
 /* The landing page. One thing in focus (what to do now), a short queue
  * behind it, the views, and what changed. Everything else is a click away. */
 import { S } from "../state.js";
-import { el, icon } from "../dom.js";
+import { el } from "../dom.js";
 import { href } from "../router.js";
-import { dependentsOf, nodeOf, views } from "../model.js";
-import { chips, empty, glyph, section, stateLabel, tag } from "../ui/components.js";
+import { nodeOf, views } from "../model.js";
+import { empty, glyph, section, stateLabel } from "../ui/components.js";
 import { daysBetween, today } from "../util.js";
 import { viewRow } from "./collection.js";
 import { problemsPanel } from "./diagnostics.js";
@@ -47,28 +47,25 @@ export function agenda() {
   });
 }
 
-function focusCard({ view, node, why, mode }) {
-  const go = href.view(view, node.id, mode || null);
+// The one thing in focus: why, what, and a line of context. The title opens it.
+function focus({ view, node, why, mode }) {
   const doc = node.docs[0];
-  const then = dependentsOf(view, node.id).slice(0, 3).map((n) => ({ title: n.title, state: n.state, href: href.view(view, n.id) }));
+  const go = doc ? href.doc(doc.path) : href.view(view, node.id, mode || null);
   return el("article", { class: "focus", "data-state": node.state }, [
-    el("p", { class: "focus-why" }, [glyph(node.state, 13), why, el("span", { class: "muted" }, [` · ${view.title}`])]),
-    el("h2", { class: "focus-title" }, [el("a", { href: doc ? href.doc(doc.path) : go }, [node.title])]),
+    el("a", { class: "focus-why", href: href.view(view, node.id, mode || null) }, [glyph(node.state, 13), why, el("span", { class: "muted" }, [`· ${view.title}`])]),
+    el("h2", { class: "focus-title" }, [el("a", { href: go }, [node.title])]),
     node.summary ? el("p", { class: "focus-summary" }, [node.summary]) : null,
-    then.length ? el("p", { class: "focus-then" }, [el("span", { class: "muted" }, ["Then "]), chips(then)]) : null,
-    el("div", { class: "focus-actions" }, [
-      doc ? el("a", { class: "btn btn-primary", href: href.doc(doc.path) }, [`Open ${doc.label.toLowerCase()}`]) : null,
-      el("a", { class: "btn btn-quiet", href: go }, [`Show in ${view.title}`, icon("arrowRight", 13)]),
-    ]),
   ]);
 }
 
+// Reasons worth repeating in a row; "Waiting" and "Ready" are what the glyph says.
+const ASIDE = new Set(["Needs attention", "Overdue", "Planned for today", "Due for review"]);
+
 function queueRow({ view, node, why, mode }) {
-  return el("li", {}, [el("a", { class: "row-link", href: href.view(view, node.id, mode || null), title: stateLabel(node.state) }, [
+  return el("li", {}, [el("a", { class: "row-link", href: href.view(view, node.id, mode || null), title: `${stateLabel(node.state)} · ${view.title}` }, [
     glyph(node.state, 14),
     el("span", { class: "row-link-title" }, [node.title]),
-    node.tag ? tag(node.tag) : null,
-    el("span", { class: "row-link-aside" }, [why]),
+    ASIDE.has(why) ? el("span", { class: "row-link-aside" }, [why]) : null,
   ])]);
 }
 
@@ -82,8 +79,8 @@ export function renderOverview(host) {
 
   const [first, ...rest] = agenda();
   host.replaceChildren(el("div", { class: "page overview" }, [
-    first ? focusCard(first) : null,
-    rest.length ? section("Next", el("ul", { class: "rows" }, rest.slice(0, 6).map(queueRow))) : null,
+    first ? focus(first) : null,
+    rest.length ? section("Next", el("ul", { class: "rows" }, rest.slice(0, 5).map(queueRow))) : null,
     model.views.length ? section("Views", el("ul", { class: "view-rows" }, model.views.map(viewRow))) : null,
     !first && !model.views.length ? empty("Nothing to do here", "This folder is a library: browse it from the files on the left.", "book") : null,
     problemsPanel(model.diagnostics),
