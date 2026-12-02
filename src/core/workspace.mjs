@@ -1,13 +1,15 @@
 /* Build the page model for a folder: a Markdown tree plus whatever views the
- * lenses can derive from its contents. A lens that finds nothing contributes
- * nothing, and a lens that throws is reported as a diagnostic, so one odd file
- * can never blank the page. */
+ * lens files can derive from its contents. A lens that finds nothing
+ * contributes nothing, and a lens that throws is reported as a diagnostic, so
+ * one odd file can never blank the page. */
 import fs from "node:fs/promises";
 import path from "node:path";
 import { BRAND } from "../brand.mjs";
-import { LENSES } from "../lenses/index.mjs";
-import { findPins } from "../lenses/pins.mjs";
-import { dirname } from "../lenses/util.mjs";
+import { runLens } from "../engine/lens.mjs";
+import { loadLenses } from "../engine/load.mjs";
+import { markdownSource } from "../engine/pick.mjs";
+import { findPins } from "../engine/pins.mjs";
+import { basename, dirname } from "../engine/util.mjs";
 import { walk } from "./walk.mjs";
 
 const SEVERITY = { error: 0, warn: 1 };
@@ -24,22 +26,36 @@ export async function scanWorkspace(inputRoot) {
     if (!byDir.has(dir)) byDir.set(dir, []);
     byDir.get(dir).push(f);
   }
-  const ctx = {
-    root, md, json, byDir,
-    readText: (rel) => fs.readFile(path.join(root, rel), "utf8").catch(() => null),
+  const readText = (rel) => fs.readFile(path.join(root, rel), "utf8").catch(() => null);
+
+  // Every Markdown file is parsed at most once per scan, whichever lens asks.
+  const cache = new Map();
+  const ws = { root, md, json, byDir, readText };
+  ws.load = (rel) => {
+    if (!cache.has(rel)) {
+      cache.set(rel, readText(rel).then((text) => (text == null ? null : markdownSource(text, {
+        path: rel, dir: dirname(rel), sibling: (name) => ws.loadIn(dirname(rel), name),
+      }))));
+    }
+    return cache.get(rel);
+  };
+  ws.loadIn = (dir, name) => {
+    const hit = (byDir.get(dir) || []).find((f) => basename(f.path).toLowerCase() === String(name).toLowerCase());
+    return hit ? ws.load(hit.path) : null;
   };
 
+  const { lenses, diagnostics: lensErrors } = await loadLenses(readText);
   const views = [];
   const docs = {};
-  const diagnostics = [...warnings];
-  for (const lens of LENSES) {
+  const diagnostics = [...warnings, ...lensErrors];
+  for (const lens of lenses) {
     try {
-      const out = await lens.scan(ctx);
+      const out = await runLens(lens, ws);
       views.push(...out.views.map((v) => ({ ...v, id: `${v.lens}/${v.slug}` })));
       for (const { path: p, ...ref } of out.docs) (docs[p] ||= []).push(ref);
       diagnostics.push(...out.diagnostics);
     } catch (err) {
-      diagnostics.push({ severity: "warn", path: ".", message: `${lens.label} view skipped: ${err?.message || err}` });
+      diagnostics.push({ severity: "warn", path: ".", message: `${lens.label || lens.id} view skipped: ${err?.message || err}` });
     }
   }
   diagnostics.sort((a, b) => (SEVERITY[a.severity] ?? 2) - (SEVERITY[b.severity] ?? 2));

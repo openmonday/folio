@@ -136,7 +136,7 @@ test("plans: a JSON file with units becomes a graph with ready, waiting, and don
   assert.deepEqual(plans.summary, {
     total: 3, counts: { done: 1, ready: 1, waiting: 1 }, done: 1, skipped: 0,
   });
-  assert.deepEqual(plans.presentations, ["graph", "list"]);
+  assert.deepEqual(plans.presentations, ["graph", "list", "outline"], "no schedule without days");
   assert.equal(model.docs["learn/python/intro.md"][0].node, "intro", "a done unit's note is linked");
 });
 

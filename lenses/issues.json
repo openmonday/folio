@@ -1,0 +1,50 @@
+{
+  "id": "issues",
+  "label": "Issues",
+  "icon": "flag",
+  "noun": ["issue", "issues"],
+  "order": 2,
+  "about": "A folder whose spec.md has a Status: or Blocked by: line is an issue. Issues in the same parent folder form one view.",
+
+  "source": "markdown",
+  "match": {
+    "file": "spec.md",
+    "when": { "header": ["Status", "Blocked by"] }
+  },
+
+  "view": {
+    "per": "parent",
+    "sort": "id",
+    "presentations": ["graph", "board", "list", "outline"]
+  },
+
+  "node": {
+    "id": "folder",
+    "title": "h1",
+    "summary": [{ "section": "Goal" }, { "section": "Problem Statement" }, "lead"],
+    "status": {
+      "from": { "header": "Status" },
+      "allowed": ["pending", "active", "done", "dropped"],
+      "invalid": { "severity": "error", "message": "spec needs one Status line: pending, in-progress, done, or dropped" }
+    },
+    "deps": {
+      "from": { "header": "Blocked by", "as": "list", "none": ["None", "n/a", "-", "—"] },
+      "required": true,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "match": "id",
+      "invalid": { "severity": "error", "message": "spec needs one Blocked by line: None or a comma-separated list of issue slugs" },
+      "missing": { "severity": "error", "message": "blocked by \"{ref}\", which is not an issue in {view}" }
+    },
+    "meta": [
+      { "label": "Branch", "from": { "header": "Branch" }, "code": true },
+      { "label": "Base", "from": { "header": "Base" }, "code": true }
+    ],
+    "badges": [
+      { "count": { "section": "Open questions", "take": "bullets", "none": ["None"] }, "one": "open question", "tone": "warn" },
+      { "checklist": "Verification" }
+    ],
+    "docs": { "self": "Spec", "siblings": true }
+  },
+
+  "states": { "satisfiedBy": ["done"] }
+}

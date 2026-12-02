@@ -1,0 +1,68 @@
+{
+  "id": "plans",
+  "label": "Plans",
+  "icon": "calendar",
+  "noun": ["unit", "units"],
+  "order": 1,
+  "about": "A JSON file whose units (or lessons, nodes, tasks) list has a slug on every item is a plan. Each plan is one view.",
+
+  "source": "json",
+  "match": {
+    "list": ["units", "lessons", "nodes", "tasks"],
+    "itemHas": ["slug", "id"]
+  },
+
+  "view": {
+    "title": [{ "root": "title" }, { "folder": "name", "as": "title" }],
+    "presentations": ["graph", "list", { "name": "schedule", "ifAny": "day" }, "outline"],
+    "range": { "start": { "root": "start" }, "end": { "root": "deadline" } },
+    "blocks": [
+      { "type": "deadline", "value": { "root": "deadline" }, "status": { "root": "status" } },
+      { "type": "text", "label": "Outcome", "value": { "root": ["outcome", "goal"] } },
+      { "type": "text", "label": "Done when", "value": { "root": "doneTest" } }
+    ],
+    "due": {
+      "file": "reviews.json",
+      "list": "items",
+      "node": "unit",
+      "date": "due",
+      "level": "box",
+      "after": { "state": "done", "from": "day", "days": 1, "except": { "tag": "test" } }
+    }
+  },
+
+  "node": {
+    "id": { "key": ["slug", "id"] },
+    "title": { "key": "title" },
+    "summary": { "key": ["objective", "summary", "description"] },
+    "group": { "key": ["module", "group"] },
+    "day": { "key": ["day", "date"] },
+    "tag": { "key": ["kind", "type"] },
+    "status": {
+      "from": { "key": "status" },
+      "default": "planned",
+      "invalid": { "severity": "warn", "message": "{id}: unknown status \"{raw}\"" }
+    },
+    "deps": {
+      "from": { "key": ["requires", "dependsOn", "blockedBy", "after"], "as": "list" },
+      "match": "id",
+      "missing": { "severity": "error", "message": "{id}: requires \"{ref}\", which is not in this plan" }
+    },
+    "meta": [
+      { "label": "Module", "from": { "key": ["module", "group"] } },
+      { "label": "Day", "from": { "key": ["day", "date"] } },
+      { "label": "Sources", "from": { "key": "sources", "as": "list" } }
+    ],
+    "docs": {
+      "note": "{id}.md",
+      "noteLabel": "Note",
+      "missing": { "when": "done", "severity": "warn", "message": "{id}: done, but no note named {id}.md was found" }
+    }
+  },
+
+  "states": { "satisfiedBy": ["done", "skipped"] },
+  "checks": {
+    "duplicate": { "severity": "error", "message": "{id}: duplicate slug" },
+    "self": { "severity": "error", "message": "{id}: requires itself" }
+  }
+}

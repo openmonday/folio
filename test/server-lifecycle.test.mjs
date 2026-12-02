@@ -81,7 +81,7 @@ test("folio --check prints counts and diagnostics and fails only on errors", asy
   const warned = await check(folder.root, ".");
   assert.equal(warned.code, 1, "a missing prerequisite is an error");
   assert.match(warned.stdout, /error\s+learn\/roadmap\.json: b: requires "ghost"/);
-  assert.match(warned.stdout, /warn\s+learn\/roadmap\.json: units\[0\] \(a\): unknown status/);
+  assert.match(warned.stdout, /warn\s+learn\/roadmap\.json: a: unknown status/);
 });
 
 test("folio --check fails with a readable message for a missing path", async (t) => {

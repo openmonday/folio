@@ -1,0 +1,64 @@
+{
+  "id": "modules",
+  "label": "Modules",
+  "icon": "box",
+  "noun": ["module", "modules"],
+  "order": 3,
+  "about": "A folder with an interface.md is a module (unless it is an issue folder). inputs and outputs in its front matter are the edges of one module map.",
+
+  "source": "markdown",
+  "match": {
+    "file": "interface.md",
+    "unless": { "file": "spec.md", "when": { "header": ["Status", "Blocked by"] } }
+  },
+
+  "view": {
+    "per": "all",
+    "slug": "map",
+    "title": { "text": "Module map" },
+    "sort": "id",
+    "presentations": ["cards", "graph", "table"]
+  },
+
+  "node": {
+    "id": "path",
+    "title": ["h1", { "folder": "name", "as": "title" }],
+    "summary": [{ "section": "Role" }, "lead"],
+    "group": { "id": "parent" },
+    "status": {
+      "if": { "in": "rules.md", "section": "Breaches", "take": "bullets", "none": ["None"] },
+      "then": "breach",
+      "else": "ok"
+    },
+    "deps": {
+      "from": { "front": "inputs", "as": "list" },
+      "match": "path",
+      "missing": { "severity": "warn", "message": "input \"{ref}\" matches no module" }
+    },
+    "dependents": {
+      "from": { "front": "outputs", "as": "list" },
+      "missing": { "severity": "warn", "message": "output \"{ref}\" matches no module" }
+    },
+    "meta": [
+      { "label": "Since", "from": { "front": "since" }, "code": true },
+      { "label": "Files", "from": { "front": "files", "as": "list" }, "code": true }
+    ],
+    "badges": [
+      { "count": { "section": "Interface", "take": "bullets" }, "one": "interface entry", "many": "interface entries" },
+      { "count": { "in": "rules.md", "section": "Rules", "take": "bullets" }, "one": "rule" },
+      { "count": { "in": "rules.md", "section": "Breaches", "take": "bullets", "none": ["None"] }, "one": "breach", "many": "breaches", "tone": "bad" }
+    ],
+    "lists": [
+      { "label": "Breaches", "from": { "in": "rules.md", "section": "Breaches", "take": "bullets", "none": ["None"] }, "tone": "bad" },
+      { "label": "Rules", "from": { "in": "rules.md", "section": "Rules", "take": "bullets" } }
+    ],
+    "extra": {
+      "breaches": { "in": "rules.md", "section": "Breaches", "take": "bullets", "none": ["None"] }
+    },
+    "docs": { "self": "Interface", "siblings": [{ "file": "rules.md", "label": "Rules" }] },
+    "require": [
+      { "from": { "front": "files", "as": "list" }, "severity": "warn", "message": "front matter lists no files" },
+      { "from": { "front": "since" }, "severity": "warn", "message": "front matter has no since commit" }
+    ]
+  }
+}

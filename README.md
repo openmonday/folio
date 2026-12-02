@@ -225,7 +225,7 @@ Third-party notices: marked is MIT-licensed; highlight.js is BSD-3-Clause (see
 │   ├── serve.mjs           HTTP startup, watcher, and server lifecycle
 │   ├── cli/                argument parsing, help, open, list/kill, target resolution
 │   ├── core/               walk, read, workspace scan, Markdown and front matter helpers
-│   ├── lenses/             plans, issues, modules, pins, and the shared graph analysis
+│   ├── engine/             runs lens files: picks fields, builds graphs, checks them
 │   └── server/             HTTP routes, SSE events, static files, registry, reports
 ├── public/
 │   ├── shell.html          the page
@@ -237,6 +237,7 @@ Third-party notices: marked is MIT-licensed; highlight.js is BSD-3-Clause (see
 │   │   └── graph/          dependency layout shared by plans, issues, and modules
 │   ├── styles/             stylesheets loaded by the shell
 │   └── marked, highlight, katex   vendored libraries
+├── lenses/                 plans.json, issues.json, modules.json: what each layout looks like
 ├── scripts/setup-cli.sh    link and verify the global `folio` command
 ├── tools/shot.mjs          headless screenshot helper (Chromium over CDP)
 ├── docs/
@@ -245,9 +246,14 @@ Third-party notices: marked is MIT-licensed; highlight.js is BSD-3-Clause (see
 └── test/                   node:test suite and shared fixtures
 ```
 
-The lenses never touch the disk themselves: the walker collects Markdown and
-JSON candidates in one pass, and each lens works from that. Adding a new kind of
-structure means adding a lens to `src/lenses/index.mjs`.
+Lenses are data, not code. Each file in `lenses/` says which files are items,
+how items group into views, and where each field (title, status, dependencies)
+comes from; `src/engine/` runs them. When a folder layout changes, edit its lens
+file. A served folder can add or replace lenses with a `.folio.json` at its
+root (`{ "lenses": [...], "disable": ["modules"] }`); it is JSON only, so
+opening a folder never runs its code. The page offers the presentations a lens
+lists (graph, board, list, outline, table, cards, schedule); `#/_/components`
+shows every one.
 
 See [`docs/API.md`](docs/API.md) for the command reference, the file formats the
 lenses read, the read-only HTTP API, and the hash routes.
