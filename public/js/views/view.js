@@ -32,7 +32,12 @@ export function renderViewPage(host, view, route) {
   const selected = route.node && nodeOf(view, route.node) ? route.node : null;
   const node = selected && nodeOf(view, selected);
   const select = (id) => { setQuiet(href.view(view, id, mode)); window.dispatchEvent(new HashChangeEvent("hashchange")); };
-  const ctx = { selected, justDone: S.justDone, onSelect: (id) => select(id === selected ? null : id) };
+  const open = (id) => {
+    const doc = view.open === "doc" && nodeOf(view, id)?.docs[0];
+    if (doc) location.hash = href.doc(doc.path);
+    else select(id === selected ? null : id);
+  };
+  const ctx = { selected, justDone: S.justDone, onSelect: open };
 
   const offered = view.presentations.filter(known);
   const inline = view.blocks.filter((b) => INLINE.has(b.type)).map(renderBlock);

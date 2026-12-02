@@ -48,8 +48,11 @@ async function render({ keepScroll = false, reloadDoc = true } = {}) {
   const seq = ++renderSeq;
   let route = resolve(parseHash());
   if (route.redirect) history.replaceState(null, "", href.view({ lens: route.lens, slug: route.slug }));
-  S.route = route;
   const top = main.scrollTop;
+  // Selecting a node stays on the same view: keep the reader where they are.
+  const prev = S.route;
+  if (route.name === "view" && prev?.name === "view" && prev.lens === route.lens && prev.slug === route.slug) keepScroll = true;
+  S.route = route;
   const sameDoc = route.name === "doc" && S.doc?.path === route.path;
 
   if (route.name === "doc") {

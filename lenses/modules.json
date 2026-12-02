@@ -17,7 +17,8 @@
     "slug": "map",
     "title": { "text": "Module map" },
     "sort": "id",
-    "presentations": ["cards", "graph", "table"]
+    "open": "doc",
+    "presentations": ["graph", "cards", "table"]
   },
 
   "node": {

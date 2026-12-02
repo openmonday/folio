@@ -54,9 +54,8 @@ export function dots(states, { size = 10 } = {}) {
 }
 
 /** How a view stands, without numbers: glyphs when they fit, a stacked bar when they don't. */
-export function shape(states, { max = 40 } = {}) {
-  if (states.length <= max) return dots([...states].sort((x, y) => BAR_ORDER.indexOf(x) - BAR_ORDER.indexOf(y)));
-  const bar = stateBar(countStates(states), states.length, { height: 4 });
+export function shape(states) {
+  const bar = stateBar(countStates(states), states.length, { height: 6 });
   bar.classList.add("is-shape");
   bar.title = summaryText(countStates(states));
   return bar;

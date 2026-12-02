@@ -89,7 +89,7 @@ export function renderGraph(view, { selected, justDone, onSelect, width, height 
     dependencies: n.deps.map((id) => ({ id, satisfied: SATISFIED.has(byId.get(id)?.state) })),
   }));
   // A small graph has room to say what each node is about.
-  const rich = view.nodes.length <= 10 && view.nodes.some((n) => n.summary);
+  const rich = false;
   const L = layoutGraph(nodes, Math.max(360, width), Math.max(260, height), rich ? { nodeH: 116, minW: 216 } : {});
   const items = L.layers.flatMap((l) => l.filter((it) => !it.dummy));
   const canvas = el("div", { class: "graph-canvas", style: { width: `${L.Wtot}px`, height: `${L.H}px` } }, [

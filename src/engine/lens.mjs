@@ -318,6 +318,7 @@ async function finishView(lens, group, ctx) {
     path: group.path,
     noun: lens.noun || ["item", "items"],
     presentations: presentationsOf(lens, nodes),
+    open: lens.view?.open === "doc" ? "doc" : "detail",
     blocks: await blocksOf(lens, viewSrc),
     range: range && (range.start || range.end) ? range : null,
     due: await dueOf(lens.view?.due, viewSrc, nodes, ws),

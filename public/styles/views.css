@@ -19,10 +19,11 @@
 .view-page:is([data-mode="list"], [data-mode="outline"], [data-mode="table"]) .view-canvas { max-width: 920px; }
 
 .view-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
-.has-detail .view-main { grid-template-columns: minmax(0, 1fr) 340px; }
+
 .view-canvas { min-width: 0; }
 .detail-host[hidden] { display: none; }
-.detail-host { position: sticky; top: 16px; }
+.detail-host { position: fixed; z-index: 20; top: calc(var(--topbar) + 16px); right: 24px; bottom: 16px; width: 360px; pointer-events: none; }
+.detail-host > .detail { pointer-events: auto; background: var(--bg); padding: 18px 20px 20px 24px; border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); max-height: 100%; }
 
 .group-label { font: 500 var(--t-sm)/1.3 var(--sans); color: var(--faint); margin-bottom: 8px; }
 
