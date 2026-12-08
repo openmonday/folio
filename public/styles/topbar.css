@@ -20,6 +20,15 @@
 
 .topbar-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 
+.topbar-progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: transparent; pointer-events: none; z-index: 31;
+}
+.topbar-progress-fill {
+  height: 100%; width: 0; background: var(--accent);
+  transition: width 280ms var(--ease);
+}
+
 .search-btn {
   display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 6px 0 10px; margin-right: 4px;
   border: 1px solid var(--line); border-radius: var(--r-md); background: none; color: var(--faint); cursor: pointer;

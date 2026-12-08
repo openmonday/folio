@@ -8,6 +8,7 @@ import { empty, facts } from "../ui/components.js";
 import { baseName } from "../util.js";
 import { contextState, contextTabs, trimTitle } from "./context.js";
 import { bindAnchors, renderMarkdown } from "./markdown.js";
+import { renderSequence } from "./sequence.js";
 import { buildToc } from "./toc.js";
 
 let seq = 0;
@@ -92,6 +93,15 @@ export async function renderArticle(host, scroller) {
   const raw = h1 ? h1.textContent.replace(/#$/, "").trim() : stem(path);
   const title = contexts.length ? trimTitle(raw, contexts[0], path) : raw;
   if (h1) h1.remove();
+
+  const seqRef = S.model?.sequences?.byPath?.[path];
+  if (seqRef) {
+    const sequence = S.model.sequences.list.find((s) => s.id === seqRef.seqId);
+    if (sequence) {
+      const cleanup = renderSequence(host, scroller, { path, title, contexts, body, sequence, index: seqRef.index });
+      if (cleanup) return cleanup;
+    }
+  }
 
   const prose = el("div", { class: "prose" });
   prose.append(...body.childNodes);

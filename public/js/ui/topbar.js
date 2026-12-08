@@ -20,12 +20,26 @@ export function mountTopbar(root, { onSearch, onToggleRail }) {
     search: el("button", { class: "search-btn", type: "button", onclick: onSearch, title: "Search (/ or ⌘K)", "aria-label": "Search" }, [
       icon("search", 14), el("span", {}, ["Search"]), el("kbd", {}, ["⌘K"]),
     ]),
+    progressFill: el("div", { class: "topbar-progress-fill" }),
   };
+  nodes.progress = el("div", { class: "topbar-progress", hidden: true }, [nodes.progressFill]);
   root.replaceChildren(
     nodes.root, nodes.brand, nodes.tabs,
     el("div", { class: "topbar-tools" }, [nodes.live, nodes.search, nodes.theme]),
+    nodes.progress,
   );
   initTheme(nodes.theme);
+}
+
+export function setTopbarProgress(percent) {
+  if (!nodes.progress || !nodes.progressFill) return;
+  if (percent == null) {
+    nodes.progress.hidden = true;
+    nodes.progressFill.style.width = "0%";
+    return;
+  }
+  nodes.progress.hidden = false;
+  nodes.progressFill.style.width = `${Math.max(0, Math.min(100, percent))}%`;
 }
 
 export function setBrand(name, root) {

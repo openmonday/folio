@@ -22,6 +22,7 @@ const viewport = $("viewport");
 
 let renderSeq = 0;
 let sig = "";
+let cleanupPage = null;
 
 /** Turn a parsed route into one that exists in the current model. */
 function resolve(route) {
@@ -65,10 +66,13 @@ async function render({ keepScroll = false, reloadDoc = true } = {}) {
     S.doc = null;
   }
 
+  cleanupPage?.();
+  cleanupPage = null;
+
   renderTabs();
   renderRail();
   switch (route.name) {
-    case "doc": await renderArticle(page, main); break;
+    case "doc": cleanupPage = (await renderArticle(page, main)) || null; break;
     case "view": renderViewPage(page, viewFor(route.lens, route.slug), route); break;
     case "lens": renderCollection(page, lensGroups().find((g) => g.lens === route.lens)); break;
     case "gallery": await renderGallery(page); break;
@@ -79,7 +83,7 @@ async function render({ keepScroll = false, reloadDoc = true } = {}) {
   if (!keepScroll) main.focus({ preventScroll: true });
 }
 
-const signature = (m) => JSON.stringify([m.tree, m.views, m.docs, m.pins, m.diagnostics]);
+const signature = (m) => JSON.stringify([m.tree, m.views, m.docs, m.pins, m.sequences, m.diagnostics]);
 
 async function refresh() {
   let next;
