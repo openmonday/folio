@@ -70,10 +70,12 @@ parent search, and no special child folder.
 
 ## File formats
 
-Every lens is a separate module in `src/lenses/`. Each one looks for its own
-material and contributes nothing when it finds none.
+Built-in lenses live as data files in `lenses/*.json` and are executed by the
+generic engine in `src/engine/lens.mjs`. A served folder can add or replace
+lenses via a `.folio.json` file at its root (`{ "lenses": [...], "disable": [...] }`).
+Each lens looks for its own material and contributes nothing when it finds none.
 
-### Plans (`src/lenses/plans.mjs`)
+### Plans (`lenses/plans.json`)
 
 Any `.json` file (not a known tooling file such as `package.json` or
 `tsconfig.json`) whose top level holds a non-empty array under `units`,
@@ -91,7 +93,7 @@ Any `.json` file (not a known tooling file such as `package.json` or
 | `module` or `group` | groups units in the graph and selects among duplicate notes |
 | `day` or `date` | `YYYY-MM-DD`; enables the schedule presentation |
 | `kind` or `type` | a short tag |
-| `sources` | a list of references shown in the detail panel |
+| `concepts`, `sources` | lists of references shown in the detail panel |
 
 Unknown fields are ignored. A unit's note is a Markdown file named
 `<slug>.md`. When several match, the one in the unit's module folder or the
@@ -101,7 +103,7 @@ A `reviews.json` beside the plan, with `items: [{ unit, box, due }]`, adds
 spaced-review state. Done units with a date get a review due the following day
 unless the file says otherwise.
 
-### Issues (`src/lenses/issues.mjs`)
+### Issues (`lenses/issues.json`)
 
 A `spec.md` whose header contains a `Status:` or `Blocked by:` line is an issue.
 Its parent folder is a collection. The header is read from the first lines of
@@ -129,7 +131,7 @@ Readiness: a `pending` issue is **ready** when all its blockers are `done`, and
 **waiting** otherwise. A blocker that is `dropped`, or that does not exist, does
 not satisfy a dependency.
 
-### Modules (`src/lenses/modules.mjs`)
+### Modules (`lenses/modules.json`)
 
 A folder with an `interface.md` (and no issue `spec.md` header) is a module.
 Front matter:
@@ -146,7 +148,23 @@ interface holds `## Rules` and `## Breaches`; a non-empty Breaches section
 marks the module `breach`. The first `# Heading` is the title, and `## Role`
 gives the summary.
 
-### Pinned documents (`src/lenses/pins.mjs`)
+### Sequences (`lenses/sequences.json`)
+
+Two or more Markdown files in the same folder whose front matter declares `prev`
+or `next` form a reading sequence. References match sibling filenames by stem
+(with or without `.md`), symmetric edges are filled automatically, and nodes are
+ordered along the chain.
+
+A lens may also declare `view.article` to enable composable document-level
+enhancements when opening any document owned by that view:
+
+| Feature | Behaviour |
+| --- | --- |
+| `stepper` | top progress bar, section stepper pills, reading-time estimate, and `A`/`D` or arrow-key navigation |
+| `checks` | parses `## Check` / `## Quiz` / `## Self-Check` / `## Practice` into interactive MCQ and reveal cards |
+| `review` | per-section Done / Flag marks and slide-over review drawer with editable follow-up notes (stored client-side in `localStorage`; Folio never writes to source files) |
+
+### Pinned documents (`src/engine/pins.mjs`)
 
 These files, up to three folders deep, are pinned to the overview: `GLOSSARY.md`
 (or `TERMS.md`, `CONTEXT.md`), `README.md`, `AGENTS.md` or `CLAUDE.md`, and
@@ -154,7 +172,7 @@ These files, up to three folders deep, are pinned to the overview: `GLOSSARY.md`
 
 ### Statuses and states
 
-Lenses share one vocabulary (`src/lenses/graph.mjs`). A node's `status` is
+Lenses share one vocabulary (`src/engine/graph.mjs`). A node's `status` is
 normalized; its `state` is what the page shows.
 
 | State | Meaning |
