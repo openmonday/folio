@@ -51,6 +51,7 @@
     "meta": [
       { "label": "Module", "from": { "key": ["module", "group"] } },
       { "label": "Day", "from": { "key": ["day", "date"] } },
+      { "label": "Concepts", "from": { "key": "concepts", "as": "list" } },
       { "label": "Sources", "from": { "key": "sources", "as": "list" } }
     ],
     "docs": {
