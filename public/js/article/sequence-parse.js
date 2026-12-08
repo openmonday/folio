@@ -94,10 +94,12 @@ export function parseSequencePage(root) {
 
   const charCount = bodyNodes.reduce((sum, n) => sum + (n.textContent || "").trim().length, 0);
   const estMinutes = Math.max(1, Math.ceil(charCount / 300));
+  const checkId = checkStart !== -1 ? (nodes[checkStart].id || "check") : null;
 
   return {
     bodyNodes,
     checks: parseCheckNodes(checkNodes, questionTag),
+    checkId,
     estMinutes,
   };
 }

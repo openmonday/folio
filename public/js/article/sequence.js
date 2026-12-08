@@ -10,6 +10,7 @@ import { paletteOpen } from "../ui/palette.js";
 import { setTopbarProgress } from "../ui/topbar.js";
 import { contextState, contextTabs } from "./context.js";
 import { bindAnchors } from "./markdown.js";
+import { buildToc } from "./toc.js";
 import { parseSequencePage } from "./sequence-parse.js";
 import { createReviewDrawer } from "./sequence-drawer.js";
 
@@ -26,9 +27,8 @@ function loadState(key) {
   };
 }
 
-function renderChecks(path, checks, state, onChange) {
-  if (!checks.length) return null;
-  const blocks = checks.map((q, qi) => {
+function renderCheckBlocks(path, checks, state, onChange) {
+  return checks.map((q, qi) => {
     const qKey = `${path}:${qi}`;
     const qTitle = el("div", { class: "seq-q-text" });
     qTitle.innerHTML = q.qHtml;
@@ -97,14 +97,6 @@ function renderChecks(path, checks, state, onChange) {
       ]),
     ]);
   });
-
-  return el("section", { class: "seq-checks" }, [
-    el("div", { class: "seq-check-head" }, [
-      el("h2", { class: "seq-check-title" }, ["Check"]),
-      el("span", { class: "seq-check-count" }, [`${checks.length} ${checks.length === 1 ? "question" : "questions"}`]),
-    ]),
-    ...blocks,
-  ]);
 }
 
 export function renderSequence(host, scroller, { path, title, contexts, body, sequence, index }) {
@@ -130,11 +122,38 @@ export function renderSequence(host, scroller, { path, title, contexts, body, se
   }, [icon("clipboard", 18), flagBadge]);
   document.body.append(reviewFab);
 
-  const articleEl = el("article", { class: "article seq-article" });
-  const tocList = el("ul");
-  const tocEl = el("aside", { class: "toc seq-toc", "aria-label": "Sequence contents" }, [
-    el("div", { class: "seq-toc-head" }, ["Contents"]),
-    tocList,
+  const stepperEl = el("nav", { class: "seq-stepper", "aria-label": "Section progress" });
+  const prose = el("div", { class: "prose" });
+  for (const node of parsed.bodyNodes) prose.append(node);
+  bindAnchors(prose, scroller);
+
+  const checkBody = parsed.checks.length ? el("div", { class: "seq-check-list" }) : null;
+  const checkSection = parsed.checks.length
+    ? el("section", { class: "seq-checks" }, [
+        el("div", { class: "seq-check-head" }, [
+          el("h2", { id: parsed.checkId || "check", class: "seq-check-title" }, ["Check"]),
+          el("span", { class: "seq-check-count" }, [`${parsed.checks.length} ${parsed.checks.length === 1 ? "question" : "questions"}`]),
+        ]),
+        checkBody,
+      ])
+    : null;
+
+  const markStrip = el("section", { class: "seq-mark-strip" });
+
+  const articleEl = el("article", { class: "article" }, [
+    stepperEl,
+    el("div", { class: "seq-kicker-row" }, [
+      el("span", { class: "seq-kicker" }, [`Section ${index + 1} of ${items.length}`]),
+      el("span", { class: "seq-est" }, [`~${parsed.estMinutes} min`]),
+    ]),
+    el("h1", { class: "doc-title", title: path }, [
+      title,
+      contexts[0] ? contextState(contexts[0]) : null,
+    ]),
+    contexts[0] ? contextTabs(contexts[0], path) : null,
+    prose,
+    checkSection,
+    markStrip,
   ]);
 
   const drawer = createReviewDrawer({
@@ -155,55 +174,34 @@ export function renderSequence(host, scroller, { path, title, contexts, body, se
     flagBadge.textContent = flagCount ? String(flagCount) : "";
     reviewFab.classList.toggle("has-badge", flagCount > 0);
     setTopbarProgress(((index + 1) / items.length) * 100);
-
-    tocList.replaceChildren(
-      ...items.map((it, i) => {
-        const m = state.marks[it.path];
-        const dotCls = m === "ok" ? "seq-toc-dot is-ok" : m === "flag" ? "seq-toc-dot is-flag" : "seq-toc-dot";
-        return el("li", {}, [
-          el("button", {
-            type: "button",
-            class: `toc-link seq-toc-link${i === index ? " is-current" : ""}`,
-            title: it.title,
-            onclick: () => openPath(it.path),
-          }, [
-            el("span", { class: "seq-toc-label" }, [`${i + 1}. ${it.short}`]),
-            el("span", { class: dotCls }),
-          ]),
-        ]);
-      }),
-    );
   }
 
   function paint() {
     const mark = state.marks[path];
 
-    const stepper = el("nav", { class: "seq-stepper", "aria-label": "Section progress" }, items.map((it, i) => {
-      const cls = ["seq-step-pill"];
-      if (state.marks[it.path] === "ok") cls.push("is-ok");
-      else if (state.marks[it.path] === "flag") cls.push("is-flag");
-      if (i === index) cls.push("is-active");
-      return el("button", {
-        type: "button",
-        class: cls.join(" "),
-        title: `${i + 1}. ${it.title}`,
-        onclick: () => openPath(it.path),
-      });
-    }));
+    stepperEl.replaceChildren(
+      ...items.map((it, i) => {
+        const cls = ["seq-step-pill"];
+        if (state.marks[it.path] === "ok") cls.push("is-ok");
+        else if (state.marks[it.path] === "flag") cls.push("is-flag");
+        if (i === index) cls.push("is-active");
+        return el("button", {
+          type: "button",
+          class: cls.join(" "),
+          title: `${i + 1}. ${it.title}`,
+          onclick: () => openPath(it.path),
+        });
+      }),
+    );
 
-    const titleEl = el("h1", { class: "doc-title", title: path }, [
-      title,
-      contexts[0] ? contextState(contexts[0]) : null,
-    ]);
-
-    const prose = el("div", { class: "prose" });
-    for (const node of parsed.bodyNodes) prose.append(node.cloneNode(true));
-    bindAnchors(prose, scroller);
-
-    const checkEl = renderChecks(path, parsed.checks, state, () => {
-      save();
-      paint();
-    });
+    if (checkBody) {
+      checkBody.replaceChildren(
+        ...renderCheckBlocks(path, parsed.checks, state, () => {
+          save();
+          paint();
+        }),
+      );
+    }
 
     const toggleMark = (kind) => {
       state.marks[path] = state.marks[path] === kind ? undefined : kind;
@@ -212,7 +210,7 @@ export function renderSequence(host, scroller, { path, title, contexts, body, se
       drawer.update();
     };
 
-    const markStrip = el("section", { class: "seq-mark-strip" }, [
+    markStrip.replaceChildren(
       el("span", { class: "seq-mark-prompt" }, ["Mark this section"]),
       el("div", { class: "seq-mark-btns" }, [
         el("button", {
@@ -226,21 +224,6 @@ export function renderSequence(host, scroller, { path, title, contexts, body, se
           onclick: () => toggleMark("flag"),
         }, ["? Flag"]),
       ]),
-    ]);
-
-    articleEl.replaceChildren(
-      ...[
-        stepper,
-        el("div", { class: "seq-kicker-row" }, [
-          el("span", { class: "seq-kicker" }, [`Section ${index + 1} of ${items.length}`]),
-          el("span", { class: "seq-est" }, [`~${parsed.estMinutes} min`]),
-        ]),
-        titleEl,
-        contexts[0] ? contextTabs(contexts[0], path) : null,
-        prose,
-        checkEl,
-        markStrip,
-      ].filter(Boolean),
     );
 
     updateChrome();
@@ -281,7 +264,8 @@ export function renderSequence(host, scroller, { path, title, contexts, body, se
   }
   window.addEventListener("keydown", onKeyDown, true);
 
-  host.replaceChildren(el("div", { class: "article-page has-toc seq-page" }, [articleEl, tocEl]));
+  const toc = buildToc(articleEl, scroller);
+  host.replaceChildren(el("div", { class: `article-page${toc ? " has-toc" : ""}` }, [articleEl, toc]));
   document.title = `${title} · ${S.model.app}`;
   paint();
 
