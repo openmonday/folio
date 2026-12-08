@@ -42,6 +42,51 @@ function pathResolver(nodes) {
   };
 }
 
+/** Stem references match sibling filenames with or without `.md` extension, case-insensitively. */
+function stemResolver(nodes) {
+  const byStem = new Map(nodes.map((n) => [n.id.toLowerCase(), n.id]));
+  return (ref) => {
+    const want = String(ref).trim().replace(/^\.\//, "").replace(/\.(md|markdown)$/i, "").toLowerCase();
+    return byStem.get(want) ?? null;
+  };
+}
+
+/** Order nodes by following dependency chains from roots, breaking ties naturally. */
+function chainOrder(nodes) {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const nextOf = new Map(nodes.map((n) => [n.id, []]));
+  const indeg = new Map(nodes.map((n) => [n.id, 0]));
+  for (const n of nodes) {
+    for (const dep of n.deps) {
+      if (!byId.has(dep)) continue;
+      nextOf.get(dep).push(n.id);
+      indeg.set(n.id, indeg.get(n.id) + 1);
+    }
+  }
+  for (const list of nextOf.values()) list.sort(natural);
+
+  const ordered = [];
+  const seen = new Set();
+  const walkChain = (startId) => {
+    const queue = [startId];
+    while (queue.length) {
+      const id = queue.shift();
+      if (seen.has(id)) continue;
+      seen.add(id);
+      ordered.push(byId.get(id));
+      for (const nxt of nextOf.get(id)) {
+        if (!seen.has(nxt)) queue.push(nxt);
+      }
+    }
+  };
+
+  const roots = nodes.filter((n) => indeg.get(n.id) === 0).sort((a, b) => natural(a.id, b.id));
+  for (const r of roots) walkChain(r.id);
+  const rest = nodes.filter((n) => !seen.has(n.id)).sort((a, b) => natural(a.id, b.id));
+  for (const n of rest) walkChain(n.id);
+  return ordered;
+}
+
 /* ---------- finding items ---------- */
 
 async function markdownItems(lens, ws) {
@@ -177,7 +222,6 @@ async function buildNode(lens, item, ctx) {
     _dir: item.relDir ?? item.dir,
     _at: item.at,
   };
-  for (const [key, spec] of Object.entries(N.extra || {})) node[key] = (await pick(spec, src)) ?? null;
   node.lists = [];
   for (const l of N.lists || []) {
     const items = [await pick(l.from, src)].flat().filter(Boolean).map(String);
@@ -276,7 +320,9 @@ async function finishView(lens, group, ctx) {
   const ids = new Set(nodes.map((n) => n.id));
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const match = lens.node?.deps?.match || "id";
-  const resolve = match === "path" ? pathResolver(nodes) : (ref) => (ids.has(ref) ? ref : null);
+  const resolve = match === "path" ? pathResolver(nodes)
+    : match === "stem" ? stemResolver(nodes)
+    : (ref) => (ids.has(ref) ? ref : null);
   const vars = { view: group.path || "this folder" };
   for (const node of nodes) {
     for (const ref of node._refs.deps) {
@@ -298,6 +344,10 @@ async function finishView(lens, group, ctx) {
   const satisfied = new Set(lens.states?.satisfiedBy || ["done"]);
   resolveStates(nodes, (n) => satisfied.has(n.status));
   if (lens.view?.sort === "id") nodes.sort((a, b) => natural(a.id, b.id));
+  else if (lens.view?.sort === "chain") {
+    const ordered = chainOrder(nodes);
+    nodes.splice(0, nodes.length, ...ordered);
+  }
 
   for (const cycle of findCycles(nodes)) {
     ctx.report(lens.checks?.cycle || { severity: "error", message: "dependency cycle: {cycle}" },
@@ -318,7 +368,7 @@ async function finishView(lens, group, ctx) {
     path: group.path,
     noun: lens.noun || ["item", "items"],
     presentations: presentationsOf(lens, nodes),
-    open: lens.view?.open === "doc" ? "doc" : "detail",
+    article: Array.isArray(lens.view?.article) ? lens.view.article : [],
     blocks: await blocksOf(lens, viewSrc),
     range: range && (range.start || range.end) ? range : null,
     due: await dueOf(lens.view?.due, viewSrc, nodes, ws),
@@ -374,10 +424,11 @@ export async function runLens(lens, ws) {
   const fixedSlug = typeof lens.view?.slug === "string" ? lens.view.slug : null;
   assignSlugs(groups, (g) => fixedSlug || g.slugBase, (g) => g.path || lens.id);
 
+  const minItems = lens.view?.minItems ?? 1;
   const views = [];
   const docs = [];
   for (const group of groups) {
-    if (!group.items.length) continue;
+    if (group.items.length < minItems) continue;
     const out = await finishView(lens, group, ctx);
     views.push(out.view);
     docs.push(...out.docs);

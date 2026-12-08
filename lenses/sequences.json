@@ -1,0 +1,39 @@
+{
+  "id": "sequences",
+  "label": "Sequences",
+  "icon": "book",
+  "noun": ["section", "sections"],
+  "order": 4,
+  "about": "Markdown files in a folder linked by prev or next front matter form an interactive reading sequence.",
+
+  "source": "markdown",
+  "match": {
+    "file": "*.md",
+    "when": { "front": ["prev", "next"] }
+  },
+
+  "view": {
+    "per": "folder",
+    "minItems": 2,
+    "title": { "folder": "name", "as": "title" },
+    "sort": "chain",
+    "article": ["stepper", "checks", "review"],
+    "presentations": ["list", "outline", "graph"]
+  },
+
+  "node": {
+    "id": "stem",
+    "title": ["h1", { "id": true, "as": "title" }],
+    "summary": "lead",
+    "status": { "default": "planned" },
+    "deps": {
+      "from": { "front": "prev", "as": "list", "none": ["none", "null", "n/a", "-", "—"] },
+      "match": "stem"
+    },
+    "dependents": {
+      "from": { "front": "next", "as": "list", "none": ["none", "null", "n/a", "-", "—"] },
+      "match": "stem"
+    },
+    "docs": { "self": "Section" }
+  }
+}

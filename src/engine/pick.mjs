@@ -130,7 +130,7 @@ export function meets(cond, src) {
   if (!src || src.md == null) return false;
   const any = (keys, has) => [keys].flat().some(has);
   if (cond.header && !any(cond.header, (k) => src.header.fields.has(String(k).toLowerCase()))) return false;
-  if (cond.front && !any(cond.front, (k) => src.front[k] != null)) return false;
+  if (cond.front && !any(cond.front, (k) => Object.hasOwn(src.front, k))) return false;
   if (cond.section && !sectionLines(src.body, cond.section)) return false;
   return true;
 }

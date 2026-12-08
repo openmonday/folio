@@ -83,7 +83,7 @@ async function render({ keepScroll = false, reloadDoc = true } = {}) {
   if (!keepScroll) main.focus({ preventScroll: true });
 }
 
-const signature = (m) => JSON.stringify([m.tree, m.views, m.docs, m.pins, m.sequences, m.diagnostics]);
+const signature = (m) => JSON.stringify([m.tree, m.views, m.docs, m.pins, m.diagnostics]);
 
 async function refresh() {
   let next;

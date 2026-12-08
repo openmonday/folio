@@ -7,8 +7,8 @@ import { contextsFor, siblingsOf } from "../model.js";
 import { empty, facts } from "../ui/components.js";
 import { baseName } from "../util.js";
 import { contextState, contextTabs, trimTitle } from "./context.js";
+import { mountArticleFeatures } from "./features.js";
 import { bindAnchors, renderMarkdown } from "./markdown.js";
-import { renderSequence } from "./sequence.js";
 import { buildToc } from "./toc.js";
 
 let seq = 0;
@@ -94,30 +94,28 @@ export async function renderArticle(host, scroller) {
   const title = contexts.length ? trimTitle(raw, contexts[0], path) : raw;
   if (h1) h1.remove();
 
-  const seqRef = S.model?.sequences?.byPath?.[path];
-  if (seqRef) {
-    const sequence = S.model.sequences.list.find((s) => s.id === seqRef.seqId);
-    if (sequence) {
-      const cleanup = renderSequence(host, scroller, { path, title, contexts, body, sequence, index: seqRef.index });
-      if (cleanup) return cleanup;
-    }
-  }
+  const features = mountArticleFeatures({ path, body, scroller, contexts });
 
   const prose = el("div", { class: "prose" });
-  prose.append(...body.childNodes);
+  prose.append(...(features ? features.bodyNodes : body.childNodes));
   bindAnchors(prose, scroller);
-  const toc = buildToc(prose, scroller);
+
+  const articleEl = el("article", { class: "article" }, [
+    ...(features?.beforeTitle || []),
+    el("h1", { class: "doc-title", title: path }, [title, contexts[0] ? contextState(contexts[0]) : null]),
+    contexts[0] ? contextTabs(contexts[0], path) : null,
+    !contexts.length && fields.length ? el("div", { class: "doc-fields" }, [facts(fields)]) : null,
+    contexts.length ? null : properties(doc.meta),
+    prose,
+    ...(features?.afterProse || []),
+    features?.hidePager ? null : pager(path),
+  ]);
+  const toc = buildToc(articleEl, scroller);
 
   host.replaceChildren(el("div", { class: `article-page${toc ? " has-toc" : ""}` }, [
-    el("article", { class: "article" }, [
-      el("h1", { class: "doc-title", title: path }, [title, contexts[0] ? contextState(contexts[0]) : null]),
-      contexts[0] ? contextTabs(contexts[0], path) : null,
-      !contexts.length && fields.length ? el("div", { class: "doc-fields" }, [facts(fields)]) : null,
-      contexts.length ? null : properties(doc.meta),
-      prose,
-      pager(path),
-    ]),
+    articleEl,
     toc,
   ]));
   document.title = `${title} · ${S.model.app}`;
+  return features?.cleanup;
 }

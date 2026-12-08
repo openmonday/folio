@@ -10,7 +10,6 @@ import { loadLenses } from "../engine/load.mjs";
 import { markdownSource } from "../engine/pick.mjs";
 import { findPins } from "../engine/pins.mjs";
 import { basename, dirname } from "../engine/util.mjs";
-import { findSequences } from "./sequence.mjs";
 import { walk } from "./walk.mjs";
 
 const SEVERITY = { error: 0, warn: 1 };
@@ -61,8 +60,6 @@ export async function scanWorkspace(inputRoot) {
   }
   diagnostics.sort((a, b) => (SEVERITY[a.severity] ?? 2) - (SEVERITY[b.severity] ?? 2));
 
-  const sequences = await findSequences(ws);
-
   return {
     ok: true,
     app: BRAND.name,
@@ -74,7 +71,6 @@ export async function scanWorkspace(inputRoot) {
     pins: findPins(md),
     views,
     docs,
-    sequences,
     diagnostics,
   };
 }

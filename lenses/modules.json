@@ -17,7 +17,6 @@
     "slug": "map",
     "title": { "text": "Module map" },
     "sort": "id",
-    "open": "doc",
     "presentations": ["graph", "cards", "table"]
   },
 
@@ -53,9 +52,6 @@
       { "label": "Breaches", "from": { "in": "rules.md", "section": "Breaches", "take": "bullets", "none": ["None"] }, "tone": "bad" },
       { "label": "Rules", "from": { "in": "rules.md", "section": "Rules", "take": "bullets" } }
     ],
-    "extra": {
-      "breaches": { "in": "rules.md", "section": "Breaches", "take": "bullets", "none": ["None"] }
-    },
     "docs": { "self": "Interface", "siblings": [{ "file": "rules.md", "label": "Rules" }] },
     "require": [
       { "from": { "front": "files", "as": "list" }, "severity": "warn", "message": "front matter lists no files" },

@@ -113,7 +113,7 @@ test("breaches in rules.md make a module report a breach", async (t) => {
   const model = await scanWorkspace(f.root);
   const one = byId(view(model, "modules/map").nodes).one;
   assert.equal(one.status, "breach");
-  assert.deepEqual(one.breaches, ["Calls the network."]);
+  assert.deepEqual(one.lists.find((l) => l.label === "Breaches")?.items, ["Calls the network."]);
 });
 
 test("plans: a JSON file with units becomes a graph with ready, waiting, and done states", async (t) => {
