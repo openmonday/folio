@@ -56,3 +56,34 @@ test("dependency layout uses satisfaction per edge and supplied labels only on l
   ]);
   for (const edge of result.edges) assert.match(edge.d, /^M[\d.]+,[\d.]+/);
 });
+
+test("dependency layout keeps disconnected branches compact when another root fans out", (t) => {
+  const nodes = [
+    { id: "root", order: 1, title: "Foundations", dependencies: [] },
+    { id: "c1", order: 2, title: "Child 1", dependencies: [{ id: "root", satisfied: true }] },
+    { id: "c2", order: 3, title: "Child 2", dependencies: [{ id: "root", satisfied: true }] },
+    { id: "c3", order: 4, title: "Child 3", dependencies: [{ id: "root", satisfied: true }] },
+    { id: "c4", order: 5, title: "Child 4", dependencies: [{ id: "root", satisfied: true }] },
+    { id: "c5", order: 6, title: "Child 5", dependencies: [{ id: "root", satisfied: true }] },
+    { id: "solo", order: 7, title: "Digital Signatures", dependencies: [] },
+    { id: "p1", order: 8, title: "Sensors", dependencies: [] },
+    { id: "p2", order: 9, title: "AI Security", dependencies: [{ id: "p1", satisfied: false }] },
+    { id: "p3", order: 10, title: "LLM Security", dependencies: [{ id: "p2", satisfied: false }] },
+    { id: "exam", order: 11, title: "Final Exam", dependencies: [
+      { id: "solo", satisfied: false },
+      { id: "p3", satisfied: false },
+    ] },
+  ];
+  const result = layout(t, nodes);
+
+  // Check that no adjacent pair in any layer has a runaway vertical gap,
+  // and that total height stays proportional to the tallest column (6 rows).
+  const ys = [...result.items.values()].map((it) => it.y);
+  const span = Math.max(...ys) - Math.min(...ys);
+  assert.ok(span < 700, `expected compact vertical span (< 700px), got ${span}px`);
+  for (const layer of result.layers) {
+    for (let i = 1; i < layer.length; i++) {
+      assert.ok(layer[i].y - layer[i - 1].y >= layer[i].h, "nodes must not overlap");
+    }
+  }
+});

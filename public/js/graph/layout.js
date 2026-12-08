@@ -158,17 +158,29 @@ function layoutGraph(nodes, availW, availH, { nodeH = GR.h, minW = GR.minW, comp
     : 0;
 
   // Vertical placement: stack a column in order, aim it at its neighbours.
+  // Vertical placement: Pool Adjacent Violators (isotonic regression) finds the
+  // minimum-squared-error positions subject to `y[i+1] - y[i] >= nodeH + rowGap`,
+  // so a fan-out cluster centers on its parent without pushing unrelated nodes.
   const place = (layer, want) => {
     const arr = [...layer].sort((a, b) => want.get(a) - want.get(b) || a.pos - b.pos);
-    let cur = null;
-    for (const it of arr) {
-      const base = want.get(it);
-      it.y = cur == null ? base : Math.max(base, cur + it.h + rowGap);
-      cur = it.y;
+    const step = nodeH + rowGap;
+    const blocks = [];
+    for (let i = 0; i < arr.length; i++) {
+      blocks.push({ sum: want.get(arr[i]) - i * step, count: 1 });
+      while (blocks.length >= 2) {
+        const b = blocks[blocks.length - 1];
+        const a = blocks[blocks.length - 2];
+        if (a.sum / a.count <= b.sum / b.count) break;
+        a.sum += b.sum;
+        a.count += b.count;
+        blocks.pop();
+      }
     }
-    const mean = arr.reduce((s, it) => s + it.y, 0) / arr.length;
-    const target = arr.reduce((s, it) => s + want.get(it), 0) / arr.length;
-    for (const it of arr) it.y += target - mean;
+    let idx = 0;
+    for (const b of blocks) {
+      const z = b.sum / b.count;
+      for (let k = 0; k < b.count; k++, idx++) arr[idx].y = z + idx * step;
+    }
     layer.splice(0, layer.length, ...arr);
   };
   layers.forEach((l) => {
@@ -184,6 +196,45 @@ function layoutGraph(nodes, availW, availH, { nodeH = GR.h, minW = GR.minW, comp
         const ns = it[down ? "pred" : "succ"];
         return [it, ns.length ? ns.reduce((s, n) => s + n.y, 0) / ns.length : it.y];
       })));
+    }
+  }
+
+  // Close empty vertical voids between disconnected bands without disturbing
+  // any node or adjacent edge inside a band.
+  const spans = [];
+  for (const l of layers) for (const it of l) spans.push([it.y - it.h / 2, it.y + it.h / 2]);
+  for (const e of edges) {
+    if (!e.adjacent) continue;
+    const sy = items.get(e.from).y;
+    const ty = items.get(e.to).y;
+    spans.push([Math.min(sy, ty), Math.max(sy, ty)]);
+  }
+  spans.sort((a, b) => a[0] - b[0]);
+  const bands = [];
+  for (const [lo, hi] of spans) {
+    const last = bands[bands.length - 1];
+    if (last && lo <= last[1] + rowGap) last[1] = Math.max(last[1], hi);
+    else bands.push([lo, hi]);
+  }
+  if (bands.length > 1) {
+    const bandGap = Math.max(rowGap, GR.rowGapMin);
+    const cuts = [];
+    let acc = 0;
+    for (let i = 1; i < bands.length; i++) {
+      const gap = bands[i][0] - bands[i - 1][1];
+      if (gap > bandGap) {
+        acc += gap - bandGap;
+        cuts.push({ y: bands[i][0], shift: acc });
+      }
+    }
+    if (cuts.length) {
+      for (const l of layers) {
+        for (const it of l) {
+          let s = 0;
+          for (const c of cuts) if (it.y >= c.y) s = c.shift;
+          it.y -= s;
+        }
+      }
     }
   }
 
