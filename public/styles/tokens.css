@@ -76,19 +76,19 @@
   color-scheme: light;
 }
 
-/* Warm charcoal counterpart. */
+/* Neutral charcoal counterpart. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #1d1c19;
-  --raised: #24231f;
-  --sunken: #262520;
-  --hover: #2c2a25;
+  --bg: #1b1b1c;
+  --raised: #222224;
+  --sunken: #252527;
+  --hover: #2b2b2e;
   --ink: #ebe8e0;
   --ink-2: #c9c6ba;
   --faint: #9c998e;
   --muted: #6f6c63;
-  --line: #33312b;
-  --line-2: #47443d;
+  --line: #313134;
+  --line-2: #444448;
 
   --accent: #e08b6b;
   --accent-ink: #eba386;
@@ -109,8 +109,8 @@
   --good: #b3c797;
   --good-wash: #23291e;
 
-  --edge: #5c5950;
-  --edge-done: #3a3832;
+  --edge: #58585d;
+  --edge-done: #38383c;
 
   --syntax-comment: #918e84;
   --syntax-keyword: #eba386;

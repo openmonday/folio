@@ -19,7 +19,7 @@ function paint() {
   root.dataset.theme = theme;
   root.dataset.themeMode = mode;
   root.style.colorScheme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#1b1a17" : "#faf9f5");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#1b1b1c" : "#faf9f5");
   if (!button) return;
   const next = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
   button.replaceChildren(icon(ICON[mode], 16));

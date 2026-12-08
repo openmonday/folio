@@ -17,5 +17,5 @@
   root.dataset.themeMode = mode;
   root.style.colorScheme = theme;
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = theme === "dark" ? "#1b1a17" : "#faf9f5";
+  if (meta) meta.content = theme === "dark" ? "#1b1b1c" : "#faf9f5";
 })();
