@@ -1,14 +1,17 @@
 /* What a document shows when it belongs to a view: a quiet state line above
  * its title (linking to the view) and, below the title, tabs for its sibling
  * documents. Dependencies live in the view's detail panel. */
-import { el } from "../dom.js";
+import { el, icon } from "../dom.js";
 import { href } from "../router.js";
 import { glyph, stateLabel, tabs } from "../ui/components.js";
 
-/** A glyph beside the title: the item's state, linking to it in its view. */
-export function contextState({ view, node }) {
-  return el("a", { class: "doc-title-state", "data-state": node.state, href: href.view(view, node.id), title: `${stateLabel(node.state)} · show in ${view.title}`, "aria-label": `${stateLabel(node.state)}, show in ${view.title}` }, [
-    glyph(node.state, 16),
+/** Returning to a collection and inspecting an item are distinct actions. */
+export function contextNav({ view, node }) {
+  return el("nav", { class: "doc-location", "aria-label": view.title }, [
+    el("a", { href: href.view(view) }, [icon("arrowLeft", 14), view.title]),
+    el("a", { href: href.view(view, node.id), title: `Show details for ${node.title}` }, [
+      glyph(node.state, 13), `${stateLabel(node.state)} · Details`,
+    ]),
   ]);
 }
 

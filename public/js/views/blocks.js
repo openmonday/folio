@@ -38,10 +38,13 @@ export function dueBlock(view) {
     el("div", { class: "block-due-text" }, [
       el("span", { class: "label" }, ["Review"]),
       el("strong", {}, [due.length ? `${due.length} due` : "Nothing due"]),
-      due.length ? el("ul", {}, due.slice(0, 3).map((item) => el("li", {}, [
-        el("a", { href: href.view(view, item.node, "list") }, [nodeOf(view, item.node)?.title || item.node]),
-        el("span", { class: "muted" }, [` · ${relDay(item.due, now)}`]),
-      ]))) : null,
+      due.length ? el("ul", {}, due.slice(0, 3).map((item) => {
+        const node = nodeOf(view, item.node);
+        return el("li", {}, [
+          node ? el("a", { href: href.item(view, node, "list") }, [node.title]) : item.node,
+          el("span", { class: "muted" }, [` · ${relDay(item.due, now)}`]),
+        ]);
+      })) : null,
     ]),
     levels(counts),
   ]);

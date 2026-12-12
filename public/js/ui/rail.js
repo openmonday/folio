@@ -72,12 +72,16 @@ function renderTree() {
   const keep = nodes.scroll.scrollTop;
   const model = S.model;
   const active = S.route.name === "doc" ? S.route.path : null;
+  const hits = query ? filtered() : [];
   if (active && active !== lastActive) {
-    lastActive = active;
+    if (query && !hits.some((d) => d.path === active)) {
+      query = "";
+      nodes.input.value = "";
+    }
     for (const a of ancestors(active)) { closed.delete(a); opened.add(a); }
   }
+  lastActive = active;
   if (query) {
-    const hits = filtered();
     body.replaceChildren(hits.length
       ? el("ul", { class: "tree flat" }, hits.map((n) => fileRow({ ...n, name: n.path }, active)))
       : el("p", { class: "rail-empty" }, [`No documents match “${query}”.`]));
@@ -109,12 +113,22 @@ export function mountRail(root) {
   const input = el("input", {
     type: "search", class: "rail-filter", placeholder: "Filter files", "aria-label": "Filter files", spellcheck: "false", autocomplete: "off",
   });
-  input.addEventListener("input", debounce(() => { query = input.value.trim(); renderTree(); }, 60));
+  const applyFilter = () => {
+    const value = input.value.trim();
+    if (query === value) return;
+    query = value;
+    renderTree();
+  };
+  input.addEventListener("input", debounce(applyFilter, 60));
   input.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape") { input.value = ""; query = ""; renderTree(); }
-    if (ev.key === "Enter") { const first = nodes.body.querySelector("a.row-file"); if (first) location.hash = first.getAttribute("href"); }
+    if (ev.key === "Escape") { input.value = ""; applyFilter(); }
+    if (ev.key === "Enter" && !ev.isComposing) {
+      applyFilter(); // Enter can arrive before the debounced render.
+      nodes.body.querySelector("a.row-file")?.click();
+    }
   });
   nodes = {
+    input,
     pins: el("nav", { class: "rail-pins", "aria-label": "Pinned documents" }),
     body: el("nav", { class: "rail-tree", "aria-label": "Documents" }),
   };

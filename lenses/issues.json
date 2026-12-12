@@ -15,7 +15,6 @@
   "view": {
     "per": "parent",
     "sort": "id",
-    "open": "doc",
     "presentations": ["graph", "board", "list", "outline"]
   },
 

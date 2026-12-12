@@ -1,18 +1,16 @@
 /* Schedule presentation: one row per day across the view's range, with the
  * nodes planned for the day and the items that fall due on it. */
 import { el, icon } from "../dom.js";
+import { itemControl } from "./item.js";
 import { glyph, tag } from "../ui/components.js";
 import { addDays, daysBetween, fmtDay, plural, today, weekday } from "../util.js";
 
 const FINISHED = new Set(["done", "skipped", "dropped"]);
 
-function unitChip(node, { selected, onSelect, overdue }) {
-  return el("button", {
-    type: "button",
-    class: `sched-unit${selected === node.id ? " is-selected" : ""}${overdue ? " is-overdue" : ""}`,
-    "data-state": node.state,
+function unitChip(view, node, ctx, overdue = false) {
+  return itemControl(view, node, ctx, {
+    class: `sched-unit${overdue ? " is-overdue" : ""}`,
     title: node.summary || node.title,
-    onclick: () => onSelect(node.id),
   }, [
     glyph(node.state, 14),
     el("span", { class: "sched-title" }, [node.title]),
@@ -20,8 +18,8 @@ function unitChip(node, { selected, onSelect, overdue }) {
   ]);
 }
 
-function dueChip(item, node, { onSelect }) {
-  return el("button", { type: "button", class: "sched-due", title: `Review · level ${item.level}`, onclick: () => onSelect(node.id) }, [
+function dueChip(view, item, node, ctx) {
+  return itemControl(view, node, ctx, { class: "sched-due", title: `Review · level ${item.level}` }, [
     icon("repeat", 13), el("span", {}, [node.title]),
   ]);
 }
@@ -54,10 +52,10 @@ export function renderSchedule(view, ctx) {
         date === view.range?.end ? el("span", { class: "sched-flag" }, [icon("flag", 11), "Deadline"]) : null,
       ]),
       el("div", { class: "sched-units" }, [
-        ...units.map((n) => unitChip(n, { ...ctx, overdue: date < now && !FINISHED.has(n.state) })),
+        ...units.map((n) => unitChip(view, n, ctx, date < now && !FINISHED.has(n.state))),
         ...due.map((item) => {
           const node = view.nodes.find((n) => n.id === item.node);
-          return node ? dueChip(item, node, ctx) : null;
+          return node ? dueChip(view, item, node, ctx) : null;
         }),
       ]),
     ]));
@@ -67,7 +65,7 @@ export function renderSchedule(view, ctx) {
     el("ol", { class: "sched" }, rows),
     loose.length ? el("section", { class: "sched-loose" }, [
       el("h3", { class: "group-label" }, [`Unscheduled · ${plural(loose.length, view.noun[0], view.noun[1])}`]),
-      el("div", { class: "sched-units" }, loose.map((n) => unitChip(n, { ...ctx, overdue: false }))),
+      el("div", { class: "sched-units" }, loose.map((n) => unitChip(view, n, ctx))),
     ]) : null,
   ]);
 }

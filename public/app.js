@@ -2,7 +2,7 @@
 import { S } from "./js/state.js";
 import { api } from "./js/api.js";
 import { announceFinished, connectEvents, setLiveState } from "./js/live.js";
-import { go, href, parseHash } from "./js/router.js";
+import { href, parseHash } from "./js/router.js";
 import { lensGroups, viewFor, viewsOfLens } from "./js/model.js";
 import { renderArticle } from "./js/article/index.js";
 import { mountPalette } from "./js/ui/shortcuts.js";
@@ -20,8 +20,8 @@ const main = $("main");
 const page = $("page");
 const viewport = $("viewport");
 
+const narrow = matchMedia("(max-width: 900px)");
 let renderSeq = 0;
-let sig = "";
 let cleanupPage = null;
 
 /** Turn a parsed route into one that exists in the current model. */
@@ -47,7 +47,7 @@ async function loadDoc(path) {
 
 async function render({ keepScroll = false, reloadDoc = true } = {}) {
   const seq = ++renderSeq;
-  let route = resolve(parseHash());
+  const route = resolve(parseHash());
   if (route.redirect) history.replaceState(null, "", href.view({ lens: route.lens, slug: route.slug }));
   const top = main.scrollTop;
   // Selecting a node stays on the same view: keep the reader where they are.
@@ -72,15 +72,19 @@ async function render({ keepScroll = false, reloadDoc = true } = {}) {
   renderTabs();
   renderRail();
   switch (route.name) {
-    case "doc": cleanupPage = (await renderArticle(page, main)) || null; break;
-    case "view": renderViewPage(page, viewFor(route.lens, route.slug), route); break;
+    case "doc": {
+      const cleanup = await renderArticle(page, main);
+      if (seq === renderSeq) cleanupPage = cleanup;
+      break;
+    }
+    case "view": cleanupPage = renderViewPage(page, viewFor(route.lens, route.slug), route); break;
     case "lens": renderCollection(page, lensGroups().find((g) => g.lens === route.lens)); break;
     case "gallery": await renderGallery(page); break;
     default: renderOverview(page);
   }
   if (seq !== renderSeq) return;
   main.scrollTop = keepScroll ? top : 0;
-  if (!keepScroll) main.focus({ preventScroll: true });
+  if (!keepScroll) (page.querySelector(".detail-head button") || main).focus({ preventScroll: true });
 }
 
 const signature = (m) => JSON.stringify([m.tree, m.views, m.docs, m.pins, m.diagnostics]);
@@ -135,22 +139,24 @@ function mountRailSplit() {
 function toggleRail() {
   const on = viewport.dataset.rail !== "on";
   viewport.dataset.rail = on ? "on" : "off";
-  store("folio.rail.open", on ? "1" : "0");
+  if (!narrow.matches) store("folio.rail.open", on ? "1" : "0");
 }
 
 async function boot() {
   mountTopbar($("topbar"), { onSearch: () => mountPalette.open(), onToggleRail: toggleRail });
   mountRail($("rail"));
   mountRailSplit();
-  const narrow = matchMedia("(max-width: 900px)").matches;
-  const savedOpen = storage("folio.rail.open");
-  viewport.dataset.rail = (savedOpen == null ? !narrow : savedOpen === "1") ? "on" : "off";
+  const syncRail = () => {
+    viewport.dataset.rail = !narrow.matches && storage("folio.rail.open") !== "0" ? "on" : "off";
+  };
+  syncRail();
+  narrow.addEventListener("change", syncRail);
   // On a phone the rail is a drawer: close it after choosing something.
-  $("rail").addEventListener("click", (ev) => { if (narrow && ev.target.closest("a")) viewport.dataset.rail = "off"; });
+  $("rail").addEventListener("click", (ev) => { if (narrow.matches && ev.target.closest("a")) viewport.dataset.rail = "off"; });
 
   mountPalette.bind({ toggleRail, closeDetail: () => {
-    const r = parseHash();
-    if (r.name === "view" && r.node) go(href.view({ lens: r.lens, slug: r.slug }, null, r.mode));
+    if (narrow.matches && viewport.dataset.rail === "on") toggleRail();
+    else page.querySelector(".detail-head button")?.click();
   } });
 
   try { await document.fonts?.ready; } catch { /* measure with fallbacks */ }
@@ -166,5 +172,8 @@ async function boot() {
   connectEvents(debounce(refresh, 120));
 }
 
-window.addEventListener("hashchange", () => { if (S.model) render(); });
+window.addEventListener("hashchange", () => {
+  if (narrow.matches) viewport.dataset.rail = "off";
+  if (S.model) render();
+});
 boot();

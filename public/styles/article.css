@@ -6,10 +6,12 @@
 .article { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 
 .doc-title { font: 400 var(--t-2xl)/1.2 var(--display); letter-spacing: -0.015em; margin-top: 8px; }
-.doc-title-state { display: inline-flex; vertical-align: 0.12em; margin-left: 10px; opacity: 0.7; transition: opacity 120ms; }
-.doc-title-state:hover { opacity: 1; }
+.doc-location { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.doc-location a { display: inline-flex; align-items: center; gap: 6px; color: var(--faint); font-size: var(--t-sm); }
+.doc-location a:hover, .article .crumbs a:hover { color: var(--accent-ink); }
+.article :is(.doc-location, .crumbs) { overflow-wrap: anywhere; margin-bottom: -8px; }
 
-/* The item a document belongs to: its state beside the title, its documents below. */
+/* Sibling documents in the same item. */
 .doc-context { margin-top: -8px; border-bottom: 1px solid var(--line); }
 .doc-context .tabs-inline { margin-bottom: -1px; }
 .doc-fields { padding-bottom: 16px; border-bottom: 1px solid var(--line); }

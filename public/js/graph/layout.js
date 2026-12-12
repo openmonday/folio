@@ -44,16 +44,18 @@ function graphFont() {
   return `500 13.5px ${family}`;
 }
 
+const titleWidth = (node, width) => width - GR.padX * 2 - GR.glyphW - 2 - (node.actionWidth || 0);
+
 // Narrowest card that still fits a title in two lines, bounded by the panel.
-function neededWidth(title, font, minW = GR.minW) {
+function neededWidth(node, font, minW = GR.minW) {
   let w = minW;
-  while (w < GR.maxW && lineCount(title, w - GR.padX * 2 - GR.glyphW - 2, font) > 2) w += 4;
+  while (w < GR.maxW && lineCount(node.title, titleWidth(node, w), font) > 2) w += 4;
   return w;
 }
 
 function columnWidths(layers, font, minW = GR.minW) {
   return layers.map((layer) => layer.reduce(
-    (w, it) => Math.max(w, neededWidth(it.node.title, font, minW)), minW,
+    (w, it) => Math.max(w, neededWidth(it.node, font, minW)), minW,
   ));
 }
 
@@ -130,9 +132,9 @@ function layoutGraph(nodes, availW, availH, { nodeH = GR.h, minW = GR.minW, comp
   // Columns get their own width, so short titles do not pay for long ones.
   const font = graphFont();
   const colW = columnWidths(layers, font, minW);
-  for (const [i, l] of layers.entries()) for (const it of l) it.lines = Math.min(2, lineCount(it.node.title, colW[i] - GR.padX * 2 - GR.glyphW - 2, font));
+  for (const [i, l] of layers.entries()) for (const it of l) it.lines = Math.min(2, lineCount(it.node.title, titleWidth(it.node, colW[i]), font));
   // Short titles need no second line: shrink every card to one.
-  if (compactH && layers.every((l, i) => l.every((it) => lineCount(it.node.title, colW[i] - GR.padX * 2 - GR.glyphW - 2, font) === 1))) {
+  if (compactH && layers.every((l, i) => l.every((it) => lineCount(it.node.title, titleWidth(it.node, colW[i]), font) === 1))) {
     nodeH = compactH;
     for (const it of items.values()) it.h = nodeH;
   }

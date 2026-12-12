@@ -26,3 +26,11 @@ test("view links keep the node and presentation", () => {
   assert.equal(href.view(view, "demo", "graph"), "#/issues/issues/demo?v=graph");
   assert.equal(href.view(view), "#/issues/issues");
 });
+
+test("opening an item reads the first document, while inspection stays in the view", () => {
+  const view = { lens: "custom", slug: "reading" };
+  const node = { id: "part/one", docs: [{ path: "notes/one #1.md" }, { path: "extra.md" }] };
+  assert.equal(href.item(view, node, "graph"), "#/doc/notes/one%20%231.md");
+  assert.equal(href.view(view, node.id, "graph"), "#/custom/reading/part/one?v=graph");
+  assert.equal(href.item(view, { ...node, docs: [] }, "graph"), href.view(view, node.id, "graph"));
+});

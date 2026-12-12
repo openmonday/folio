@@ -51,7 +51,7 @@ function highlight(text, marks) {
 }
 
 function candidates() {
-  const out = [{ kind: "page", title: "Overview", hint: "What to do next", hash: href.overview(), ic: "home", group: "Go to" }];
+  const out = [{ kind: "page", title: "Overview", hint: "Documents and views", hash: href.overview(), ic: "home", group: "Go to" }];
   for (const g of lensGroups()) {
     for (const v of g.views) {
       out.push({ kind: "page", title: v.title, hint: g.label, hash: href.view(v), ic: "layers", group: "Go to" });
@@ -60,7 +60,7 @@ function candidates() {
   out.push({ kind: "page", title: "Components", hint: "Every presentation and block a lens file can use", hash: href.gallery(), ic: "grid", group: "Go to", late: true });
   for (const v of views()) {
     for (const n of v.nodes) {
-      out.push({ kind: "node", title: n.title, hint: `${v.title} · ${n.id}`, hash: href.view(v, n.id), state: n.state, group: "Items", extra: n.summary || "" });
+      out.push({ kind: "node", title: n.title, hint: `${v.title} · ${n.id}`, hash: href.item(v, n), state: n.state, group: "Items", extra: n.summary || "" });
     }
   }
   for (const d of flatDocs()) {
@@ -71,7 +71,8 @@ function candidates() {
 
 function search(q) {
   const all = candidates();
-  if (!q) return all.filter((c) => c.kind === "page" && !c.late);
+  if (!q) return all.filter((c) => c.kind === "page" && !c.late)
+    .concat(all.filter((c) => c.kind === "doc").slice(0, 8));
   const scored = [];
   for (const c of all) {
     const a = fuzzy(q, c.title);
@@ -80,7 +81,13 @@ function search(q) {
     if (!best) continue;
     scored.push({ ...c, marks: best === a ? a.marks : [], score: best.score + (c.kind === "page" ? 40 : c.kind === "node" ? 15 : 0) });
   }
-  return scored.sort((x, y) => y.score - x.score).slice(0, 40);
+  // A filename and an item title can both match the same destination.
+  const seen = new Set();
+  return scored.sort((x, y) => y.score - x.score).filter(({ hash }) => {
+    if (seen.has(hash)) return false;
+    seen.add(hash);
+    return true;
+  }).slice(0, 40);
 }
 
 function row(item, i) {

@@ -228,7 +228,9 @@ The URL names what is on screen, so any view can be bookmarked (see
 | `#/<lens>/<view>/<node>` | one view with a node selected, for example `#/issues/issues/demo` |
 | `…?v=graph\|list\|schedule\|cards` | the presentation of the view |
 
-Path segments are percent-encoded.
+Path segments are percent-encoded. An item link opens `node.docs[0].path`
+when available, otherwise it links to the selected node in the view. Explicit
+node routes always show details, including for items with documents.
 
 ## Server registry
 

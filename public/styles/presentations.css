@@ -26,10 +26,13 @@
 .tbl td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: top; }
 .tbl .is-num { text-align: right; font-variant-numeric: tabular-nums; }
 .tbl th.is-num button { justify-content: flex-end; width: 100%; }
-.tbl tbody tr { cursor: pointer; transition: background 100ms; }
+.tbl tbody tr { position: relative; cursor: pointer; transition: background 100ms; }
 .tbl tbody tr:hover { background: var(--sunken); }
-.tbl tbody tr.is-selected { background: var(--accent-wash); }
-.tbl-title { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+/* Stretch the title over the whole row, leaving the info button above it. */
+.tbl .item-actions { display: flex; align-items: center; gap: 6px; position: static; }
+.tbl .item-info { position: relative; top: auto; right: auto; margin: -5px 0; }
+.tbl-title::after { content: ""; position: absolute; inset: 0; }
+.tbl-title { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
 .tbl code { font-size: 12px; }
 
 /* ---------- outline ---------- */
@@ -51,7 +54,6 @@
 .tbl td:not(:first-child), .tbl th:not(:first-child) { white-space: nowrap; }
 .tbl tbody tr:hover { background: none; }
 .tbl tbody tr:hover .tbl-title { color: var(--accent-ink); }
-.tbl tbody tr.is-selected .tbl-title { color: var(--accent-ink); }
-.tbl tbody tr.is-selected { background: none; }
+.tbl .tbl-title.is-selected { color: var(--accent-ink); }
 .tbl tbody tr[data-state="done"] .tbl-title { color: var(--faint); }
 .tbl-title { transition: color 120ms; }

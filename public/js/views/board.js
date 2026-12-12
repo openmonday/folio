@@ -1,17 +1,15 @@
 /* Board presentation: one column per state, in the order work moves. */
 import { el } from "../dom.js";
+import { itemControl } from "./item.js";
 import { nodeOf } from "../model.js";
 import { glyph, stateLabel, tag } from "../ui/components.js";
 
 const COLUMNS = ["active", "ready", "waiting", "unknown", "breach", "ok", "done", "skipped", "dropped"];
 
-function card(view, node, { selected, justDone, onSelect }) {
+function card(view, node, ctx) {
   const waitingOn = node.state === "waiting" ? (node.open || []).map((id) => nodeOf(view, id)?.title || id) : [];
-  return el("button", {
-    type: "button",
-    class: `board-card${selected === node.id ? " is-selected" : ""}${justDone.has(`${view.id}#${node.id}`) ? " just-done" : ""}`,
-    "data-state": node.state,
-    onclick: () => onSelect(node.id),
+  return itemControl(view, node, ctx, {
+    class: "board-card",
   }, [
     el("span", { class: "board-title" }, [node.title]),
     node.summary ? el("span", { class: "board-summary" }, [node.summary]) : null,

@@ -211,6 +211,7 @@ export function mountArticleFeatures({ path, body, scroller, contexts }) {
     drawer = createReviewDrawer({
       seqTitle: view.title,
       items,
+      currentPath: path,
       getMarks: () => state.marks,
       onJump: (targetPath) => openPath(targetPath),
       onClear: () => {
@@ -218,6 +219,10 @@ export function mountArticleFeatures({ path, body, scroller, contexts }) {
         save();
         paint();
         drawer.update({ forcePrompt: true });
+      },
+      onOpenChange: (open) => {
+        reviewFab.classList.toggle("is-open", open);
+        reviewFab.setAttribute("aria-expanded", String(open));
       },
     });
 

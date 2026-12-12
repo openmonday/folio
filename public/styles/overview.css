@@ -1,12 +1,13 @@
 .ov-head { display: flex; flex-direction: column; gap: 6px; }
-.ov-head h1 { font: 400 var(--t-3xl)/1.1 var(--display); letter-spacing: -0.02em; }
+.ov-head h1 { font: 400 var(--t-3xl)/1.1 var(--display); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .ov-sub { color: var(--faint); }
 
 /* The one thing in focus: no box, just type. */
 .page.overview { max-width: 720px; gap: 48px; }
 .focus { display: flex; flex-direction: column; gap: 10px; }
 .focus-why { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: var(--t-sm); color: var(--faint); transition: color 120ms; }
-.focus-why:hover { color: var(--accent-ink); }
+.focus-why a { color: var(--faint); }
+.focus-why a:hover { color: var(--accent-ink); }
 .focus[data-state="active"] .focus-why { color: var(--accent-ink); }
 .focus-title { font: 400 var(--t-2xl)/1.2 var(--display); letter-spacing: -0.015em; }
 .focus-title a:hover { color: var(--accent-ink); }
@@ -20,7 +21,10 @@
 .row-link-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 120ms; }
 .row-link-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-xs); color: var(--muted); }
 .row-link-aside { margin-left: auto; flex: none; font-size: var(--t-xs); color: var(--faint); }
-.row-link .tag { margin-left: -4px; }
+.doc-row .icon { color: var(--faint); }
+.doc-row .row-link-path { color: var(--faint); text-align: right; }
+.doc-row .row-link-aside { min-width: 72px; text-align: right; }
+.show-more { align-self: flex-start; margin-left: -6px; }
 
 /* Views as rows: title, then a thin meter on the same line. */
 .view-rows { display: flex; flex-direction: column; }

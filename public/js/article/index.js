@@ -4,9 +4,9 @@ import { S } from "../state.js";
 import { el, icon } from "../dom.js";
 import { href } from "../router.js";
 import { contextsFor, siblingsOf } from "../model.js";
-import { empty, facts } from "../ui/components.js";
-import { baseName } from "../util.js";
-import { contextState, contextTabs, trimTitle } from "./context.js";
+import { crumbs, empty, facts } from "../ui/components.js";
+import { baseName, dirName } from "../util.js";
+import { contextNav, contextTabs, trimTitle } from "./context.js";
 import { mountArticleFeatures } from "./features.js";
 import { bindAnchors, renderMarkdown } from "./markdown.js";
 import { buildToc } from "./toc.js";
@@ -53,12 +53,12 @@ function properties(meta) {
   ]);
 }
 
-function pager(path) {
-  const { prev, next } = siblingsOf(path);
+function pager(path, node) {
+  const { prev, next } = siblingsOf(path, node);
   if (!prev && !next) return null;
   const link = (d, dir) => (d ? el("a", { class: `pager-link is-${dir}`, href: href.doc(d.path), rel: dir }, [
     el("span", { class: "label" }, [dir === "prev" ? "Previous" : "Next"]),
-    el("span", { class: "pager-title" }, [stem(d.path)]),
+    el("span", { class: "pager-title" }, [d.label || stem(d.path)]),
   ]) : el("span"));
   return el("nav", { class: "pager", "aria-label": "Neighbouring documents" }, [link(prev, "prev"), link(next, "next")]);
 }
@@ -86,7 +86,7 @@ export async function renderArticle(host, scroller) {
     ]);
     console.error(err);
   }
-  if (mine !== seq) return;
+  if (mine !== seq || doc !== S.doc || path !== S.route.path) return;
 
   // The first H1 is the page title; the body starts below it.
   const h1 = body.querySelector("h1");
@@ -101,14 +101,18 @@ export async function renderArticle(host, scroller) {
   bindAnchors(prose, scroller);
 
   const articleEl = el("article", { class: "article" }, [
+    contexts.length ? contexts.map(contextNav) : crumbs([
+      { label: S.model.name, href: href.overview() },
+      ...(dirName(path) ? [{ label: dirName(path) }] : []),
+    ]),
     ...(features?.beforeTitle || []),
-    el("h1", { class: "doc-title", title: path }, [title, contexts[0] ? contextState(contexts[0]) : null]),
+    el("h1", { class: "doc-title", title: path }, [title]),
     contexts[0] ? contextTabs(contexts[0], path) : null,
     !contexts.length && fields.length ? el("div", { class: "doc-fields" }, [facts(fields)]) : null,
     contexts.length ? null : properties(doc.meta),
     prose,
     ...(features?.afterProse || []),
-    features?.hidePager ? null : pager(path),
+    features?.hidePager ? null : pager(path, contexts[0]?.node),
   ]);
   const toc = buildToc(articleEl, scroller);
 

@@ -2,6 +2,7 @@
  * sits under the prerequisite it waits on longest; other prerequisites are
  * named beside it. Reads like a graph, fits a phone. */
 import { el } from "../dom.js";
+import { itemControl } from "./item.js";
 import { nodeOf } from "../model.js";
 import { glyph, tag } from "../ui/components.js";
 
@@ -44,14 +45,11 @@ export function outlineOrder(nodes) {
   return out;
 }
 
-export function renderOutline(view, { selected, justDone, onSelect }) {
+export function renderOutline(view, ctx) {
   return el("ol", { class: "outline" }, outlineOrder(view.nodes).map(({ node, level, parent }) => {
     const also = node.deps.filter((id) => id !== parent).map((id) => nodeOf(view, id)?.title || id);
-    return el("li", { style: { "--level": String(Math.min(level, 8)) } }, [el("button", {
-      type: "button",
-      class: `outline-row${selected === node.id ? " is-selected" : ""}${justDone.has(`${view.id}#${node.id}`) ? " just-done" : ""}`,
-      "data-state": node.state,
-      onclick: () => onSelect(node.id),
+    return el("li", { style: { "--level": String(Math.min(level, 8)) } }, [itemControl(view, node, ctx, {
+      class: "outline-row",
     }, [
       glyph(node.state, 14),
       el("span", { class: "outline-title" }, [node.title]),

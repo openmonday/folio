@@ -1,7 +1,7 @@
 /* One view: a quiet header, the chosen presentation, and node details. */
 import { S } from "../state.js";
 import { el } from "../dom.js";
-import { href, setQuiet } from "../router.js";
+import { go, href } from "../router.js";
 import { nodeOf, viewsOfLens } from "../model.js";
 import { crumbs, legend, shape, tabs } from "../ui/components.js";
 import { storage, store } from "../util.js";
@@ -11,12 +11,12 @@ import { problemsPanel } from "./diagnostics.js";
 import { known, PRESENTATIONS } from "./presentations.js";
 
 const narrow = () => matchMedia("(max-width: 760px)").matches;
-let observer = null;
 
 export function chooseMode(view, requested) {
   const offered = view.presentations.filter(known);
   const ok = (m) => offered.includes(m);
-  const mode = [requested, storage(`folio.mode.${view.id}`), offered[0]].find((m) => m && ok(m)) || "list";
+  if (ok(requested)) return requested;
+  const mode = [storage(`folio.mode.${view.id}`), offered[0]].find((m) => m && ok(m)) || "list";
   if (narrow() && PRESENTATIONS[mode]?.wide) return offered.find((m) => PRESENTATIONS[m].compact) || offered.find((m) => !PRESENTATIONS[m].wide) || mode;
   return mode;
 }
@@ -27,14 +27,22 @@ function viewProblems(view) {
 }
 
 export function renderViewPage(host, view, route) {
-  observer?.disconnect();
+  let observer;
   const mode = chooseMode(view, route.mode);
-  const selected = route.node && nodeOf(view, route.node) ? route.node : null;
-  const node = selected && nodeOf(view, selected);
-  const select = (id) => { setQuiet(href.view(view, id, mode)); window.dispatchEvent(new HashChangeEvent("hashchange")); };
-  // Clicking a node opens its detail panel; the panel links to its documents.
-  const open = (id) => select(id === selected ? null : id);
-  const ctx = { selected, justDone: S.justDone, onSelect: open };
+  const node = route.node && nodeOf(view, route.node);
+  const selected = node?.id ?? null;
+  const select = (id) => {
+    const scrollable = ".view-body > :first-child";
+    const left = host.querySelector(scrollable)?.scrollLeft;
+    go(href.view(view, id, mode), { replace: true });
+    // The route rebuilds the view. Restore the canvas and move focus between
+    // the invoking control and the panel, including when dismissed with Esc.
+    const canvas = host.querySelector(scrollable);
+    if (canvas && left) canvas.scrollLeft = left;
+    const target = id ? ".detail-head button" : `.item-actions[data-key="${CSS.escape(selected)}"] button`;
+    host.querySelector(target)?.focus({ preventScroll: true });
+  };
+  const ctx = { selected, justDone: S.justDone, onSelect: (id) => select(id === selected ? null : id) };
 
   const offered = view.presentations.filter(known);
   const inline = view.blocks.filter((b) => INLINE.has(b.type)).map(renderBlock);
@@ -101,4 +109,5 @@ export function renderViewPage(host, view, route) {
     const hidden = r.bottom < port.top || r.top > port.bottom || r.right < port.left || r.left > port.right;
     if (hidden) it.scrollIntoView({ block: "center", inline: "center" });
   });
+  return () => observer?.disconnect();
 }

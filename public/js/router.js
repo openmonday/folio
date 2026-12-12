@@ -38,6 +38,12 @@ export const href = {
   overview: () => "#/",
   gallery: () => "#/_/components",
   doc: (path) => `#/doc/${encodePath(path)}`,
+  // Opening an item means reading its primary document. An explicit view/node
+  // route always means inspecting it, even when a document exists.
+  item: (view, node, mode = null) => {
+    const path = node.docs[0]?.path;
+    return path ? href.doc(path) : href.view(view, node.id, mode);
+  },
   lens: (lens) => `#/${encodeURIComponent(lens)}`,
   view: (view, node = null, mode = null) =>
     `#/${encodeURIComponent(view.lens)}/${encodeURIComponent(view.slug)}${node ? `/${encodePath(node)}` : ""}${q(mode)}`,
@@ -48,8 +54,4 @@ export function go(hash, { replace = false } = {}) {
   if (replace) history.replaceState(null, "", hash);
   else location.hash = hash;
   if (replace) window.dispatchEvent(new HashChangeEvent("hashchange"));
-}
-
-export function setQuiet(hash) {
-  history.replaceState(null, "", hash);
 }

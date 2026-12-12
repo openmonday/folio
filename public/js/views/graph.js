@@ -2,6 +2,7 @@
  * Works for any view whose nodes have `deps`; the layout engine is in
  * graph/layout.js. */
 import { el, svg } from "../dom.js";
+import { itemControl } from "./item.js";
 import { layoutGraph } from "../graph/layout.js";
 import { glyph, stateLabel } from "../ui/components.js";
 
@@ -16,19 +17,14 @@ function footOf(node, rich) {
   return parts.length ? parts : null;
 }
 
-function nodeButton(it, node, L, { selected, fresh, onSelect, rich }) {
+function graphItem(view, it, node, L, ctx, rich) {
   const { y, h, layer } = it;
   const foot = footOf(node, rich);
-  return el("button", {
-    type: "button",
-    class: `node${selected ? " is-selected" : ""}${fresh ? " just-done" : ""}`,
-    "data-state": node.state,
-    "data-key": node.id,
+  return itemControl(view, node, ctx, {
+    class: "node",
     style: { left: `${L.colX[layer]}px`, top: `${y - h / 2}px`, width: `${L.colW[layer]}px`, height: `${h}px` },
     title: `${node.title} · ${stateLabel(node.state)}${node.summary ? `\n${node.summary}` : ""}`,
-    "aria-pressed": String(selected),
     "aria-label": `${node.title}, ${stateLabel(node.state)}`,
-    onclick: () => onSelect(node.id),
   }, [
     glyph(node.state, 14),
     el("span", { class: "node-title" }, [node.title]),
@@ -66,14 +62,14 @@ function trace(canvas, key) {
     p.classList.toggle("is-lit", lit);
     p.setAttribute("marker-end", `url(#${lit ? "arrow-lit" : state === "done" ? "arrow-done" : "arrow-open"})`);
   });
-  canvas.querySelectorAll(".node").forEach((n) => n.classList.toggle("is-near", near.has(n.dataset.key)));
+  canvas.querySelectorAll(".item-actions").forEach((n) => n.classList.toggle("is-near", near.has(n.dataset.key)));
 }
 
 // Arrow keys walk the graph: ←/→ follow dependencies, ↑/↓ move within a column.
 function keys(ev, L) {
-  const button = ev.target.closest?.(".node");
-  if (!button) return;
-  const it = L.items.get(button.dataset.key);
+  const control = ev.target.closest?.(".item-actions");
+  if (!control) return;
+  const it = L.items.get(control.dataset.key);
   const nearest = (list) => list.filter(Boolean).sort((a, b) => Math.abs(a.y - it.y) - Math.abs(b.y - it.y))[0];
   let next = null;
   if (ev.key === "ArrowRight") next = nearest(L.edges.filter((e) => e.from === it.id).map((e) => L.items.get(e.to)));
@@ -83,13 +79,14 @@ function keys(ev, L) {
     next = col[col.indexOf(it) + (ev.key === "ArrowDown" ? 1 : -1)];
   } else return;
   ev.preventDefault();
-  if (next) button.parentElement.querySelector(`.node[data-key="${CSS.escape(next.id)}"]`)?.focus();
+  if (next) control.parentElement.querySelector(`.item-actions[data-key="${CSS.escape(next.id)}"] .node`)?.focus();
 }
 
-export function renderGraph(view, { selected, justDone, onSelect, width, height }) {
+export function renderGraph(view, ctx) {
+  const { selected, width, height } = ctx;
   const byId = new Map(view.nodes.map((n) => [n.id, n]));
   const nodes = view.nodes.map((n, order) => ({
-    id: n.id, order, title: n.title,
+    id: n.id, order, title: n.title, actionWidth: n.docs.length ? 22 : 0,
     dependencies: n.deps.map((id) => ({ id, satisfied: SATISFIED.has(byId.get(id)?.state) })),
   }));
   // A small graph has room to say what each node is about.
@@ -98,13 +95,11 @@ export function renderGraph(view, { selected, justDone, onSelect, width, height 
   const items = L.layers.flatMap((l) => l.filter((it) => !it.dummy));
   const canvas = el("div", { class: "graph-canvas", style: { width: `${L.Wtot}px`, height: `${L.H}px` } }, [
     edgeLayer(L),
-    ...items.map((it) => nodeButton(it, byId.get(it.id), L, {
-      selected: it.id === selected, fresh: justDone.has(`${view.id}#${it.id}`), onSelect, rich,
-    })),
+    ...items.map((it) => graphItem(view, it, byId.get(it.id), L, ctx, rich)),
   ]);
   canvas.style.marginLeft = `${Math.max(0, Math.round((width - L.Wtot) / 2))}px`;
-  canvas.addEventListener("mouseover", (ev) => trace(canvas, ev.target.closest?.(".node")?.dataset.key ?? selected ?? null));
-  canvas.addEventListener("focusin", (ev) => trace(canvas, ev.target.closest?.(".node")?.dataset.key ?? null));
+  canvas.addEventListener("mouseover", (ev) => trace(canvas, ev.target.closest?.(".item-actions")?.dataset.key ?? selected ?? null));
+  canvas.addEventListener("focusin", (ev) => trace(canvas, ev.target.closest?.(".item-actions")?.dataset.key ?? null));
   canvas.addEventListener("mouseleave", () => trace(canvas, selected ?? null));
   canvas.addEventListener("keydown", (ev) => keys(ev, L));
   if (selected) trace(canvas, selected);

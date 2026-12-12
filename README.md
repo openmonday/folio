@@ -157,12 +157,16 @@ Folio flashes and announces it.
 ## The page
 
 - **Overview** shows pinned files, recent documents, progress for each view, and
-  the ready and due items.
+  the ready and due items. If no views match, it shows the folder name, Markdown
+  count, and a browsable list of all documents, most recently modified first.
 - **Files** (rail, toggle with `B`) is the Markdown tree. Folders with no
   documents are not shown.
 - **Views** are the tabs along the top, one group per lens. Presentations
   (graph, list, schedule, cards) switch in the view header and are remembered
-  per view.
+  per view. Opening an item goes straight to its primary document. Use the info
+  button to inspect dependencies and metadata. Items without a document open
+  those details directly. In a document, the view name takes you back to the
+  collection, and **Details** shows the item in that view.
 - **Search** opens with `/` or `⌘K` (`Ctrl+K`), and jumps to any view, node, or
   document.
 - `Esc` closes the detail panel. The round button at the top right cycles

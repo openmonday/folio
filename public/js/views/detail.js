@@ -8,7 +8,7 @@ import { fmtDay } from "../util.js";
 
 const related = (view, ids, mode) => chips(ids.map((id) => {
   const n = nodeOf(view, id);
-  return { title: n?.title || id, state: n?.state || "unknown", href: n ? href.view(view, id, mode) : null };
+  return { title: n?.title || id, state: n?.state || "unknown", href: n ? href.item(view, n, mode) : null };
 }));
 
 export function renderDetail(view, node, { mode, onClose }) {
@@ -21,7 +21,8 @@ export function renderDetail(view, node, { mode, onClose }) {
       stateBadge(node.state),
       el("button", { type: "button", class: "icon-btn", title: "Close (Esc)", "aria-label": "Close details", onclick: onClose }, [icon("x", 15)]),
     ]),
-    el("h2", { class: "detail-title" }, [node.title]),
+    el("h2", { class: "detail-title" }, [node.docs.length
+      ? el("a", { href: href.item(view, node) }, [node.title]) : node.title]),
     node.summary ? el("p", { class: "detail-summary" }, [node.summary]) : null,
     extra.length ? el("div", { class: "detail-badges" }, extra) : null,
     due ? el("p", { class: "detail-note" }, [icon("repeat", 13), `Review ${fmtDay(due.due)} · level ${due.level}`]) : null,

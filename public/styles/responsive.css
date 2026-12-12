@@ -31,4 +31,6 @@
   .outline-also { display: none; }
   .rows .row-link-aside { display: none; }
   .rows .row-link-title { flex: 1; }
+  .doc-row { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: 0; }
+  .doc-row .row-link-path { grid-column: 2; text-align: left; }
 }

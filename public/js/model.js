@@ -47,10 +47,11 @@ export function flatDocs(nodes = S.model?.tree || [], out = []) {
 
 export const hasDoc = (path) => flatDocs().some((d) => d.path === path);
 
-/** Neighbours of a document inside its folder, for previous / next links. */
-export function siblingsOf(path) {
-  const files = flatDocs().filter((d) => dirName(d.path) === dirName(path));
+/** Follow the visible document tabs when present, otherwise the file rail. */
+export function siblingsOf(path, node) {
+  const files = node?.docs.length > 1 ? node.docs : flatDocs().filter((d) => dirName(d.path) === dirName(path));
   const i = files.findIndex((d) => d.path === path);
+  if (i === -1) return { prev: null, next: null };
   return { prev: files[i - 1] || null, next: files[i + 1] || null };
 }
 

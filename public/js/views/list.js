@@ -1,17 +1,15 @@
 /* List presentation: rows grouped by `group` (when nodes have one) or by state. */
 import { el } from "../dom.js";
+import { itemControl } from "./item.js";
 import { glyph, stateLabel, tag } from "../ui/components.js";
 import { fmtDay } from "../util.js";
 
 const STATE_ORDER = ["active", "ready", "waiting", "unknown", "breach", "done", "ok", "skipped", "dropped"];
 
-function row(view, node, { selected, justDone, onSelect }) {
-  return el("li", {}, [el("button", {
-    type: "button",
-    class: `list-row${selected === node.id ? " is-selected" : ""}${justDone.has(`${view.id}#${node.id}`) ? " just-done" : ""}`,
-    "data-state": node.state,
+function row(view, node, ctx) {
+  return el("li", {}, [itemControl(view, node, ctx, {
+    class: "list-row",
     title: stateLabel(node.state),
-    onclick: () => onSelect(node.id),
   }, [
     glyph(node.state, 15),
     el("span", { class: "list-main" }, [
