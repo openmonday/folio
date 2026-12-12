@@ -2,7 +2,7 @@
  * removed) into { bodyNodes, checks, estMinutes }.
  *
  * Body prose before `## Check` is left completely untouched so it renders with
- * Folio's native Markdown styling. Only the interactive check section is parsed
+ * Unfold's native Markdown styling. Only the interactive check section is parsed
  * into MCQ (GFM checkbox list + explanation) or reveal prompt items. */
 
 const CHECK_HEADING_RE = /^(check|quiz|self-check|practice)$/i;

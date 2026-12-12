@@ -1,11 +1,13 @@
-# folio
+# unfold
 
-A live, read-only lens over folders of Markdown, plans, issues, and module
-maps. Point it at a folder and it shows every Markdown document as a browsable
-tree, and adds a view for each kind of structure it finds inside: dependency
-graphs of plans, issue boards, and module maps.
+*See the structure in your files.*
 
-Edit the files in any editor and the page follows. Nothing is written back.
+Unfold is a live, read-only viewer for local folders. Point it at a folder to
+browse its Markdown files and see the relationships between them. Unfold turns
+plans into dependency graphs, issues into boards, and linked documents into
+reading sequences.
+
+Edit the files in any editor and the page follows. Unfold never writes back.
 
 No dependencies, no build step: Node 18+ and plain HTML, CSS, and JavaScript.
 Markdown is rendered with vendored marked, highlighted with a vendored
@@ -16,27 +18,32 @@ only when a document contains math. Everything stays local.
 npm start        # serve the current folder at http://127.0.0.1:7777
 npm run check    # scan once, print diagnostics, exit 1 on errors
 npm test         # run the test suite
-./scripts/setup-cli.sh  # link, verify, and install the `folio` command
+./scripts/setup-cli.sh  # link, verify, and install the `unfold` command
 ```
+
+**Upgrading from Folio?** Run `./scripts/setup-cli.sh` to link `unfold`. If you
+set `FOLIO_STATE_DIR`, use `UNFOLD_STATE_DIR` instead. Existing `.folio.json`
+files still work until you add `.unfold.json`. Saved preferences and review
+marks carry over in the same browser at the same address and port.
 
 ## Open something
 
 ```bash
-folio                                   # current folder
-folio ~/notes                           # any folder of Markdown
-folio ~/work/project/.ir                # any folder; structure is detected from its contents
-folio ~/notes/guides/install.md         # open this document; its folder is the tree root
-folio open list                         # a folder literally named "list"
-folio -- list                           # same, using the option terminator
+unfold                                  # current folder
+unfold ~/notes                          # any folder of Markdown
+unfold ~/work/project/.ir               # any folder; structure is detected from its contents
+unfold ~/notes/guides/install.md        # open this document; its folder is the tree root
+unfold open list                        # a folder literally named "list"
+unfold -- list                          # same, using the option terminator
 ```
 
 The first word is a command. `open` is the default, so a bare path does not need
 it. A command name always wins over a folder with the same name; use
-`folio open <path>` or put `--` before the path to open the folder itself.
+`unfold open <path>` or put `--` before the path to open the folder itself.
 
-Folio never looks at a folder's name to decide what it is. A folder named
+Unfold never looks at a folder's name to decide what it is. A folder named
 `.context`, `.ir`, `.lessons`, or `work/tickets` gets the same treatment: its
-contents decide which views appear. Folio does not search parent folders or
+contents decide which views appear. Unfold does not search parent folders or
 special child folders.
 
 When you open a Markdown file, the browser opens on that document. Pass
@@ -141,7 +148,7 @@ Breaches section marks the module as in breach.
 Problems appear as diagnostics, never as a blank page. Each has a severity:
 
 - **error**: a broken dependency, a duplicate slug, a cycle, or an issue
-  without a valid Status or Blocked by line. `folio --check` exits 1.
+  without a valid Status or Blocked by line. `unfold --check` exits 1.
 - **warn**: a missing note for a done unit, an unknown status, a module with no
   files or `since` commit, or a reference that matches no module.
 
@@ -152,7 +159,7 @@ A lens that throws becomes a warning and the other views still render.
 Changes to any file under the folder are pushed to the open page over
 server-sent events. A change to a document, a plan, or an issue refreshes the
 view in place. When an issue or unit changes to done while the page is open,
-Folio flashes and announces it.
+Unfold flashes and announces it.
 
 ## The page
 
@@ -184,23 +191,23 @@ spans and fenced blocks stay literal.
 ## Running servers
 
 Every server registers itself while it listens and removes the entry on exit.
-`folio list` prints the PID, port, and URL of each running server, and
-`folio kill` stops servers by PID:
+`unfold list` prints the PID, port, and URL of each running server, and
+`unfold kill` stops servers by PID:
 
 ```bash
-folio list                              # human-readable table
-folio list --json                       # machine-readable server list
-folio kill 48213                        # stop one server with SIGTERM
-folio kill 48213 48214                  # stop several
-folio kill --all                        # stop every running folio server
-folio kill --force 48213                # SIGKILL instead of SIGTERM
+unfold list                             # human-readable table
+unfold list --json                      # machine-readable server list
+unfold kill 48213                       # stop one server with SIGTERM
+unfold kill 48213 48214                 # stop several
+unfold kill --all                       # stop every running unfold server
+unfold kill --force 48213               # SIGKILL instead of SIGTERM
 ```
 
-Registry files live under `$FOLIO_STATE_DIR` if set, otherwise
-`$XDG_STATE_HOME/folio/servers`, otherwise `~/.local/state/folio/servers`. Only
+Registry files live under `$UNFOLD_STATE_DIR` if set, otherwise
+`$XDG_STATE_HOME/unfold/servers`, otherwise `~/.local/state/unfold/servers`. Only
 servers started by the current user are visible.
 
-The default port is 7777; if it is busy, Folio tries the next eight. Use
+The default port is 7777; if it is busy, Unfold tries the next eight. Use
 `--port <n>` to choose one, and `--port 0` for any free port.
 
 ## Safety
@@ -224,7 +231,7 @@ Third-party notices: marked is MIT-licensed; highlight.js is BSD-3-Clause (see
 ```text
 .
 ├── src/
-│   ├── folio.mjs           CLI entry and command dispatch
+│   ├── unfold.mjs          CLI entry and command dispatch
 │   ├── brand.mjs           the product name, state directory, and env var
 │   ├── serve.mjs           HTTP startup, watcher, and server lifecycle
 │   ├── cli/                argument parsing, help, open, list/kill, target resolution
@@ -242,7 +249,7 @@ Third-party notices: marked is MIT-licensed; highlight.js is BSD-3-Clause (see
 │   ├── styles/             stylesheets loaded by the shell
 │   └── marked, highlight, katex   vendored libraries
 ├── lenses/                 plans.json, issues.json, modules.json: what each layout looks like
-├── scripts/setup-cli.sh    link and verify the global `folio` command
+├── scripts/setup-cli.sh    link and verify the global `unfold` command
 ├── tools/shot.mjs          headless screenshot helper (Chromium over CDP)
 ├── docs/
 │   ├── API.md              commands, file formats, HTTP API, and hash routes
@@ -253,7 +260,7 @@ Third-party notices: marked is MIT-licensed; highlight.js is BSD-3-Clause (see
 Lenses are data, not code. Each file in `lenses/` says which files are items,
 how items group into views, and where each field (title, status, dependencies)
 comes from; `src/engine/` runs them. When a folder layout changes, edit its lens
-file. A served folder can add or replace lenses with a `.folio.json` at its
+file. A served folder can add or replace lenses with a `.unfold.json` at its
 root (`{ "lenses": [...], "disable": ["modules"] }`); it is JSON only, so
 opening a folder never runs its code. The page offers the presentations a lens
 lists (graph, board, list, outline, table, cards, schedule); `#/_/components`

@@ -10,7 +10,7 @@ import { createRequestHandler } from "../src/server/http.mjs";
 import { makeFolder } from "./helpers.mjs";
 
 async function serve(t, root) {
-  const publicDir = await mkdtemp(path.join(os.tmpdir(), "folio-public-"));
+  const publicDir = await mkdtemp(path.join(os.tmpdir(), "unfold-public-"));
   await writeFile(path.join(publicDir, "index.css"), "body{}");
   t.after(() => rm(publicDir, { recursive: true, force: true }));
   const handler = createRequestHandler({
@@ -39,7 +39,7 @@ test("the model route returns the scanned workspace", async (t) => {
   assert.equal(res.status, 200);
   const model = await res.json();
   assert.equal(model.ok, true);
-  assert.equal(model.app, "folio");
+  assert.equal(model.app, "unfold");
   assert.ok(model.views.some((v) => v.id === "issues/issues"));
 });
 
@@ -70,7 +70,7 @@ test("document routes return Markdown and its front matter, and refuse non-docum
 test("documents that are symlinks out of the folder are refused", async (t) => {
   const f = await makeFolder();
   t.after(f.cleanup);
-  const outside = await mkdtemp(path.join(os.tmpdir(), "folio-outside-"));
+  const outside = await mkdtemp(path.join(os.tmpdir(), "unfold-outside-"));
   t.after(() => rm(outside, { recursive: true, force: true }));
   await writeFile(path.join(outside, "secret.md"), "# secret\n");
   await symlink(path.join(outside, "secret.md"), path.join(f.root, "link.md"));

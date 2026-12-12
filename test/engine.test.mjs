@@ -35,10 +35,10 @@ test("module references match by path suffix in either direction", async (t) => 
   assert.ok(!model.diagnostics.some((d) => /matches no module/.test(d.message)));
 });
 
-test("a .folio.json lens describes a new layout without code", async (t) => {
+test("a .unfold.json lens describes a new layout without code", async (t) => {
   const f = await makeFolder();
   t.after(f.cleanup);
-  await f.put(".folio.json", JSON.stringify({
+  await f.put(".unfold.json", JSON.stringify({
     disable: ["modules"],
     lenses: [{
       id: "chapters", label: "Chapters", source: "markdown",
@@ -64,11 +64,20 @@ test("a .folio.json lens describes a new layout without code", async (t) => {
   assert.ok(model.diagnostics.some((d) => d.message === "end needs epilogue"));
 });
 
-test("a broken .folio.json is a diagnostic, and built-in lenses still run", async (t) => {
+test("legacy lens settings apply only when .unfold.json is absent", async (t) => {
   const f = await makeFolder();
   t.after(f.cleanup);
-  await f.put(".folio.json", "{ nope");
+  await f.put(".folio.json", JSON.stringify({ disable: ["issues"] }));
+  assert.equal(view(await scanWorkspace(f.root), "issues/issues"), undefined);
+  await f.put(".unfold.json", "{}");
+  assert.ok(view(await scanWorkspace(f.root), "issues/issues"));
+});
+
+test("a broken .unfold.json is a diagnostic, and built-in lenses still run", async (t) => {
+  const f = await makeFolder();
+  t.after(f.cleanup);
+  await f.put(".unfold.json", "{ nope");
   const model = await scanWorkspace(f.root);
-  assert.ok(model.diagnostics.some((d) => d.path === ".folio.json" && d.severity === "error"));
+  assert.ok(model.diagnostics.some((d) => d.path === ".unfold.json" && d.severity === "error"));
   assert.ok(view(model, "issues/issues"));
 });

@@ -6,7 +6,7 @@
   "use strict";
   var mode = "system";
   try {
-    var saved = window.localStorage.getItem("folio.theme");
+    var saved = window.localStorage.getItem("unfold.theme") || window.localStorage.getItem("folio.theme");
     if (saved === "light" || saved === "dark" || saved === "system") mode = saved;
   } catch (_) { /* storage disabled */ }
   var dark = false;

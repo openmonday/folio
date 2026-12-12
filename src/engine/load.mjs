@@ -1,7 +1,7 @@
 /* Lens files: the data that says what a layout looks like.
  *
  * The built-in lenses live in `lenses/*.json` at the top of this repository.
- * A served folder may add or replace lenses with a `.folio.json` at its root:
+ * A served folder may add or replace lenses with a `.unfold.json` at its root:
  *
  *   { "lenses": [ { "id": "issues", ... } ], "disable": ["modules"] }
  *
@@ -10,9 +10,10 @@
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { BRAND } from "../brand.mjs";
 
 const BUILTIN_DIR = fileURLToPath(new URL("../../lenses/", import.meta.url));
-export const LOCAL_FILE = ".folio.json";
+export const LOCAL_FILE = `.${BRAND.name}.json`;
 
 let builtins = null;
 
@@ -39,15 +40,20 @@ export async function builtinLenses() {
   return list;
 }
 
-/** Built-in lenses merged with the served folder's `.folio.json`. */
+/** Built-in lenses merged with the served folder's `.unfold.json`. */
 export async function loadLenses(readText) {
   const diagnostics = [];
   let lenses = [...(await builtinLenses())];
-  const raw = await readText(LOCAL_FILE);
+  let file = LOCAL_FILE;
+  let raw = await readText(file);
+  if (raw == null) {
+    file = ".folio.json";
+    raw = await readText(file);
+  }
   if (raw != null) {
     let local = null;
     try { local = JSON.parse(raw); } catch (err) {
-      diagnostics.push({ severity: "error", path: LOCAL_FILE, message: `not valid JSON: ${err.message}` });
+      diagnostics.push({ severity: "error", path: file, message: `not valid JSON: ${err.message}` });
     }
     if (local) {
       const off = new Set([local.disable || []].flat());
@@ -55,7 +61,7 @@ export async function loadLenses(readText) {
       for (const lens of [local.lenses || []].flat()) {
         const problems = lensProblems(lens);
         if (problems.length) {
-          diagnostics.push({ severity: "error", path: LOCAL_FILE, message: `lens ${lens?.id ?? "?"}: ${problems.join("; ")}` });
+          diagnostics.push({ severity: "error", path: file, message: `lens ${lens?.id ?? "?"}: ${problems.join("; ")}` });
           continue;
         }
         lenses = [...lenses.filter((l) => l.id !== lens.id), lens];

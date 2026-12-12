@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Screenshot a running folio page with headless Chromium over CDP.
+/* Screenshot a running unfold page with headless Chromium over CDP.
  *
  * Chrome's own `--screenshot` flag never settles on this page because the page
  * holds an SSE connection open, so we drive Chromium through the DevTools
@@ -38,7 +38,7 @@ function findChrome() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), "folio-shot-"));
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "unfold-shot-"));
 const chrome = spawn(findChrome(), [
   "--remote-debugging-port=0",
   `--user-data-dir=${profile}`,
@@ -93,7 +93,7 @@ const send = (method, params = {}) => new Promise((resolve) => {
 await send("Page.enable");
 await send("Runtime.enable");
 if (process.env.THEME) {
-  await send("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("folio.theme", ${JSON.stringify(process.env.THEME)})` });
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("unfold.theme", ${JSON.stringify(process.env.THEME)})` });
 }
 if (process.env.EVAL) {
   globalThis.__after = process.env.EVAL;

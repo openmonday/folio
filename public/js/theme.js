@@ -2,7 +2,7 @@
 import { icon } from "./dom.js";
 import { storage, store } from "./util.js";
 
-const KEY = "folio.theme";
+const KEY = "unfold.theme";
 const MODES = ["system", "light", "dark"];
 const root = document.documentElement;
 const media = window.matchMedia?.("(prefers-color-scheme: dark)") || null;

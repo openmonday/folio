@@ -113,9 +113,9 @@ function mountRailSplit() {
     const px = Math.round(clamp(w, ...range()));
     viewport.style.setProperty("--rail", `${px}px`);
     split.setAttribute("aria-valuenow", String(px));
-    if (persist) store("folio.rail", String(px));
+    if (persist) store("unfold.rail", String(px));
   };
-  const saved = Number(storage("folio.rail")) || 0;
+  const saved = Number(storage("unfold.rail")) || 0;
   if (saved) set(saved, false);
   let drag = null;
   split.addEventListener("pointerdown", (ev) => {
@@ -139,7 +139,7 @@ function mountRailSplit() {
 function toggleRail() {
   const on = viewport.dataset.rail !== "on";
   viewport.dataset.rail = on ? "on" : "off";
-  if (!narrow.matches) store("folio.rail.open", on ? "1" : "0");
+  if (!narrow.matches) store("unfold.rail.open", on ? "1" : "0");
 }
 
 async function boot() {
@@ -147,7 +147,7 @@ async function boot() {
   mountRail($("rail"));
   mountRailSplit();
   const syncRail = () => {
-    viewport.dataset.rail = !narrow.matches && storage("folio.rail.open") !== "0" ? "on" : "off";
+    viewport.dataset.rail = !narrow.matches && storage("unfold.rail.open") !== "0" ? "on" : "off";
   };
   syncRail();
   narrow.addEventListener("change", syncRail);
@@ -164,7 +164,7 @@ async function boot() {
     S.model = await api("/api/model");
   } catch {
     setLiveState("down");
-    page.replaceChildren(empty("Can’t reach the server", "Restart it from your terminal with folio <path>.", "alert"));
+    page.replaceChildren(empty("Can’t reach the server", "Restart it from your terminal with unfold <path>.", "alert"));
     return;
   }
   setBrand(S.model.app, S.model.root);

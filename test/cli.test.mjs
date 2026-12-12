@@ -40,6 +40,6 @@ test("options are validated per command", () => {
   assert.doesNotThrow(() => validateOptions("open", { port: "8080", open: false, quiet: true }));
   assert.doesNotThrow(() => validateOptions("list", { json: true }));
   assert.doesNotThrow(() => validateOptions("kill", { all: true, force: true }));
-  assert.throws(() => validateOptions("list", { port: "8080" }), /not valid for "folio list"/);
-  assert.throws(() => validateOptions("kill", { quiet: true }), /not valid for "folio kill"/);
+  assert.throws(() => validateOptions("list", { port: "8080" }), /not valid for "unfold list"/);
+  assert.throws(() => validateOptions("kill", { quiet: true }), /not valid for "unfold kill"/);
 });

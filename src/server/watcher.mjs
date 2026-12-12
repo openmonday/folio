@@ -1,5 +1,6 @@
 /* Watch the workspace and signal the page on every real content change. */
 import fs from "node:fs";
+import { BRAND } from "../brand.mjs";
 
 export function watchWorkspace(workspace, onChange) {
   try {
@@ -10,7 +11,7 @@ export function watchWorkspace(workspace, onChange) {
       onChange();
     });
   } catch (err) {
-    console.error(`folio: live reload unavailable (${err.message}); the page still reads on demand.`);
+    console.error(`${BRAND.name}: live reload unavailable (${err.message}); the page still reads on demand.`);
     return null;
   }
 }

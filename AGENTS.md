@@ -1,18 +1,18 @@
-# AGENTS.md — Folio Design Philosophy & Engineering Guardrails
+# AGENTS.md — Unfold Design Philosophy & Engineering Guardrails
 
-Read this before modifying Folio. Every change should keep Folio small,
+Read this before modifying Unfold. Every change should keep Unfold small,
 data-driven, read-only, and faithful to its core architecture.
 
 ## Core Philosophy
 
 1. **Content over folder names**
-   - Folio never infers structure from a folder's name, never searches parent
+   - Unfold never infers structure from a folder's name, never searches parent
      folders, and never special-cases directories like `.context`, `.lessons`,
      or `courses`.
    - Structure is discovered purely from file contents inside the served root.
 
 2. **Strictly read-only**
-   - Folio never writes back to the user's files or folders.
+   - Unfold never writes back to the user's files or folders.
    - Any ephemeral UI state (theme, rail state, self-check answers, review
      marks) lives strictly in browser `localStorage`.
 
@@ -20,7 +20,7 @@ data-driven, read-only, and faithful to its core architecture.
    - Built-in lenses live in `lenses/*.json` (`plans.json`, `issues.json`,
      `modules.json`, `sequences.json`) and are executed by one generic engine
      in `src/engine/lens.mjs`.
-   - A served folder can add or override lenses via `.folio.json` (JSON only —
+   - A served folder can add or override lenses via `.unfold.json` (JSON only —
      opening a folder never executes user code).
    - Never hardcode domain-specific scanners or side-channel fields in
      `src/core/workspace.mjs` or `public/app.js`. If a new content shape needs
@@ -50,10 +50,10 @@ data-driven, read-only, and faithful to its core architecture.
      light theme, neutral charcoal dark theme, hairlines over heavy chrome).
 
 6. **Fail softly with diagnostics**
-   - Malformed files, broken references, or invalid `.folio.json` entries
+   - Malformed files, broken references, or invalid `.unfold.json` entries
      produce `diagnostics` (`error` or `warn`) and never blank the page.
 
-## How to Extend Folio Properly
+## How to Extend Unfold Properly
 
 - **Adding a new structured content type** (e.g. courses, RFCs, milestones):
   1. First check if it can be expressed purely as a `lenses/<name>.json` file.

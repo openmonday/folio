@@ -11,7 +11,7 @@ export function mountTopbar(root, { onSearch, onToggleRail }) {
   nodes = {
     brand: el("a", { class: "brand", href: href.overview() }, [
       el("span", { class: "brand-mark" }, [icon("asterisk", 16, { "stroke-width": "2.2" })]),
-      el("span", { class: "wordmark" }, ["folio"]),
+      el("span", { class: "wordmark" }, ["unfold"]),
     ]),
     tabs: el("nav", { class: "tabs", "aria-label": "Views" }),
     live: el("div", { class: "live", "data-state": "up", title: "Live: changes to the files appear here on their own." }, [el("i"), el("span", {}, ["Live"])]),

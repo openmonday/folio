@@ -175,7 +175,7 @@ test("pins surface well-known files near the root, and an empty folder still sca
   assert.deepEqual(model.pins.map((p) => p.label), ["Glossary", "README"]);
   assert.ok(!model.pins.some((p) => p.path.includes("deep/")), "pins deeper than three levels are not surfaced");
 
-  const empty = await mkdtemp(path.join(os.tmpdir(), "folio-empty-"));
+  const empty = await mkdtemp(path.join(os.tmpdir(), "unfold-empty-"));
   t.after(() => rm(empty, { recursive: true, force: true }));
   const scanned = await scanWorkspace(empty);
   assert.equal(scanned.views.length, 0);

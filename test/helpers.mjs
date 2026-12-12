@@ -53,7 +53,7 @@ None
 `;
 
 /** A folder with an issue, a module, a pinned glossary, and a plain note. */
-export async function makeFolder(prefix = "folio-test-") {
+export async function makeFolder(prefix = "unfold-test-") {
   const root = await mkdtemp(path.join(os.tmpdir(), prefix));
   const put = async (rel, text) => {
     const file = path.join(root, rel);

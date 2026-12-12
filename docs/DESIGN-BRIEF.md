@@ -1,7 +1,7 @@
-# Design brief — beautify the folio page
+# Design brief — beautify the unfold page
 
 > Historical brief, written for the earlier `leaf` viewer. The product is now
-> **folio**, and the workspace-specific parts no longer apply: the viewer no
+> **unfold**, and the workspace-specific parts no longer apply: the viewer no
 > longer keys on `.context/` or `.lessons/`, and the agent CLI described below
 > (`add`, `done`, `rm`) has been removed. The visual and behaviour contracts
 > still apply. Read "ticket" as "issue" and "architecture note" as "module

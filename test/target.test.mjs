@@ -6,7 +6,7 @@ import test from "node:test";
 import { resolveTarget } from "../src/cli/target.mjs";
 
 async function makeRoot(t) {
-  const root = await mkdtemp(path.join(os.tmpdir(), "folio-target-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "unfold-target-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   return root;
 }

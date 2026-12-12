@@ -64,7 +64,10 @@ export const debounce = (fn, ms) => {
 };
 
 export function storage(key, fallback = null) {
-  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+  try {
+    // Keep existing preferences and review notes until saved under the new name.
+    return localStorage.getItem(key) ?? localStorage.getItem(key.replace(/^unfold\./, "folio.")) ?? fallback;
+  } catch { return fallback; }
 }
 export function store(key, value) {
   try { localStorage.setItem(key, value); } catch { /* private mode */ }

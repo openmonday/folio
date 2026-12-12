@@ -1,6 +1,6 @@
 /* A deliberately small YAML subset for Markdown front matter: scalars, block
  * lists, inline `[a, b]` lists, and quoted strings. Anything else is ignored
- * rather than rejected, so a skill can add fields without breaking Folio. */
+ * rather than rejected, so a skill can add fields without breaking Unfold. */
 
 const unquote = (v) => v.replace(/^(["'])(.*)\1$/, "$2");
 

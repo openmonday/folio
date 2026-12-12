@@ -18,9 +18,9 @@ function serverEntry(pid, overrides = {}) {
 }
 
 async function state(t) {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "folio-servers-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "unfold-servers-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
-  return { FOLIO_STATE_DIR: dir };
+  return { UNFOLD_STATE_DIR: dir };
 }
 
 test("server entries round-trip, and stale or malformed entries are pruned", async (t) => {
@@ -52,10 +52,10 @@ test("entries whose file name does not match their pid are pruned", async (t) =>
   await assert.rejects(readFile(wrong), /ENOENT/);
 });
 
-test("the state directory honours FOLIO_STATE_DIR", async (t) => {
+test("the state directory honours UNFOLD_STATE_DIR", async (t) => {
   const env = await state(t);
   const file = await registerServer(serverEntry(process.pid), env);
-  assert.equal(path.dirname(path.dirname(file)), env.FOLIO_STATE_DIR);
+  assert.equal(path.dirname(path.dirname(file)), env.UNFOLD_STATE_DIR);
 });
 
 test("stopServer signals a process and removes its registry entry", async (t) => {

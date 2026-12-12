@@ -131,7 +131,7 @@ export function mountArticleFeatures({ path, body, scroller, contexts }) {
   const hasReview = enabled.has("review") && items.length > 0;
   if (!hasStepper && !hasChecks && !hasReview) return null;
 
-  const storageKey = `folio.seq:${view.id}`;
+  const storageKey = `unfold.seq:${view.id}`;
   const state = loadState(storageKey);
   const save = () => store(storageKey, JSON.stringify(state));
 

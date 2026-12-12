@@ -1,6 +1,6 @@
-# folio usage and API
+# unfold usage and API
 
-A live, read-only lens over a folder of Markdown. Folio detects plans, issues,
+A live, read-only lens over a folder of Markdown. Unfold detects plans, issues,
 and module maps from what the files contain, and shows them next to the
 Markdown tree. Edit the files in any editor; the page follows.
 
@@ -10,16 +10,16 @@ No dependencies, no build step. Node 18+. For the source layout, see the
 ## Commands
 
 ```text
-folio [open] [path] [options]
-folio list [--json]
-folio kill (--all | <pid>...) [--force]
-folio help [command]
+unfold [open] [path] [options]
+unfold list [--json]
+unfold kill (--all | <pid>...) [--force]
+unfold help [command]
 ```
 
-`open` is the default command, so `folio notes` and `folio open notes` are the
+`open` is the default command, so `unfold notes` and `unfold open notes` are the
 same. The first positional token is a command only when it is not escaped by
-`--`. A folder literally named `list` therefore opens with `folio open list` or
-`folio -- list`; `folio list` always lists servers.
+`--`. A folder literally named `list` therefore opens with `unfold open list` or
+`unfold -- list`; `unfold list` always lists servers.
 
 Conventions:
 
@@ -28,7 +28,7 @@ Conventions:
 - Boolean options never take a value; `--no-<option>` negates them.
 - Value options accept `--name value` or `--name=value`.
 - `--` ends option parsing; `-h` / `--help` prints help.
-- Options are checked per command. `folio list --port 8080` is an error.
+- Options are checked per command. `unfold list --port 8080` is an error.
 
 ### Options
 
@@ -40,23 +40,23 @@ Conventions:
 | `--quiet` | open | Suppress the startup report. |
 | `--check` | open | Scan once, print counts and diagnostics, and exit. |
 | `--json` | list | Print the server list as JSON. |
-| `--all` | kill | Stop every running folio server. |
+| `--all` | kill | Stop every running unfold server. |
 | `--force` | kill | Send SIGKILL instead of SIGTERM. |
 
 ### Exit status
 
-- `folio --check` exits `1` if the scan reports any **error** diagnostic, and
+- `unfold --check` exits `1` if the scan reports any **error** diagnostic, and
   `0` otherwise. Warnings never fail the check.
-- `folio` exits `1` with a message on stderr for a bad path or option.
+- `unfold` exits `1` with a message on stderr for a bad path or option.
 
 ## Open a path
 
 ```bash
-npm link                                # once, makes `folio` global
-folio                                   # current folder
-folio ~/notes                           # a folder of Markdown
-folio ~/notes/guides/install.md         # open that document
-folio --check ~/notes                   # scan without starting a server
+npm link                                # once, makes `unfold` global
+unfold                                  # current folder
+unfold ~/notes                          # a folder of Markdown
+unfold ~/notes/guides/install.md        # open that document
+unfold --check ~/notes                  # scan without starting a server
 ```
 
 | Target | What is served |
@@ -72,7 +72,8 @@ parent search, and no special child folder.
 
 Built-in lenses live as data files in `lenses/*.json` and are executed by the
 generic engine in `src/engine/lens.mjs`. A served folder can add or replace
-lenses via a `.folio.json` file at its root (`{ "lenses": [...], "disable": [...] }`).
+lenses via a `.unfold.json` file at its root (`{ "lenses": [...], "disable": [...] }`).
+If `.unfold.json` is missing, Unfold reads the legacy `.folio.json` instead.
 Each lens looks for its own material and contributes nothing when it finds none.
 
 ### Plans (`lenses/plans.json`)
@@ -162,7 +163,7 @@ enhancements when opening any document owned by that view:
 | --- | --- |
 | `stepper` | top progress bar, section stepper pills, reading-time estimate, and `A`/`D` or arrow-key navigation |
 | `checks` | parses `## Check` / `## Quiz` / `## Self-Check` / `## Practice` into interactive MCQ and reveal cards |
-| `review` | per-section Done / Flag marks and slide-over review drawer with editable follow-up notes (stored client-side in `localStorage`; Folio never writes to source files) |
+| `review` | per-section Done / Flag marks and slide-over review drawer with editable follow-up notes (stored client-side in `localStorage`; Unfold never writes to source files) |
 
 ### Pinned documents (`src/engine/pins.mjs`)
 
@@ -235,9 +236,9 @@ node routes always show details, including for items with documents.
 ## Server registry
 
 Each server writes `<pid>.json` into the registry when it starts listening and
-removes it on exit. The directory is `$FOLIO_STATE_DIR/servers` if set,
-otherwise `$XDG_STATE_HOME/folio/servers`, otherwise
-`~/.local/state/folio/servers`.
+removes it on exit. The directory is `$UNFOLD_STATE_DIR/servers` if set,
+otherwise `$XDG_STATE_HOME/unfold/servers`, otherwise
+`~/.local/state/unfold/servers`.
 
 ```json
 {
@@ -250,5 +251,5 @@ otherwise `$XDG_STATE_HOME/folio/servers`, otherwise
 }
 ```
 
-`folio list` and `folio kill` prune entries whose process is gone or whose file
+`unfold list` and `unfold kill` prune entries whose process is gone or whose file
 is malformed. The HTTP server does not depend on the registry.

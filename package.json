@@ -1,19 +1,19 @@
 {
-  "name": "folio",
+  "name": "unfold",
   "version": "0.1.0",
   "private": true,
   "description": "A live, read-only lens over folders of Markdown, plans, issues, and module maps.",
   "type": "module",
   "bin": {
-    "folio": "./src/folio.mjs"
+    "unfold": "./src/unfold.mjs"
   },
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "start": "node src/folio.mjs .",
-    "serve": "node src/folio.mjs",
-    "check": "node src/folio.mjs --check .",
+    "start": "node src/unfold.mjs .",
+    "serve": "node src/unfold.mjs",
+    "check": "node src/unfold.mjs --check .",
     "test": "node --test test/*.test.mjs"
   }
 }

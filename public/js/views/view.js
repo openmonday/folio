@@ -16,7 +16,7 @@ export function chooseMode(view, requested) {
   const offered = view.presentations.filter(known);
   const ok = (m) => offered.includes(m);
   if (ok(requested)) return requested;
-  const mode = [storage(`folio.mode.${view.id}`), offered[0]].find((m) => m && ok(m)) || "list";
+  const mode = [storage(`unfold.mode.${view.id}`), offered[0]].find((m) => m && ok(m)) || "list";
   if (narrow() && PRESENTATIONS[mode]?.wide) return offered.find((m) => PRESENTATIONS[m].compact) || offered.find((m) => !PRESENTATIONS[m].wide) || mode;
   return mode;
 }
@@ -64,7 +64,7 @@ export function renderViewPage(host, view, route) {
         ]),
         offered.length > 1 ? tabs(offered.map((p) => ({
           label: PRESENTATIONS[p].label, href: href.view(view, selected, p), current: p === mode,
-          onclick: () => store(`folio.mode.${view.id}`, p),
+          onclick: () => store(`unfold.mode.${view.id}`, p),
         })), { label: "Presentation" }) : null,
       ]),
       stacked.length || due ? el("div", { class: "view-blocks" }, [...stacked, due]) : null,

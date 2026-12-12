@@ -4,7 +4,7 @@ import { scanWorkspace } from "../src/core/workspace.mjs";
 import { makeFolder } from "./helpers.mjs";
 
 test("sequences lens detects prev/next chains in a folder and orders nodes", async (t) => {
-  const { root, put, cleanup } = await makeFolder("folio-seq-");
+  const { root, put, cleanup } = await makeFolder("unfold-seq-");
   t.after(cleanup);
   await put("math/gf28/01-why.md", "---\nnext: 02-add.md\n---\n\n# Why GF(2^8)\n\nBody.\n");
   await put("math/gf28/02-add.md", "---\nprev: 01-why.md\nnext: 03-mul.md\n---\n\n# Addition: XOR\n\nBody.\n");
@@ -26,7 +26,7 @@ test("sequences lens detects prev/next chains in a folder and orders nodes", asy
 });
 
 test("sequences lens fills symmetric edges when only next is declared", async (t) => {
-  const { root, put, cleanup } = await makeFolder("folio-seq-sym-");
+  const { root, put, cleanup } = await makeFolder("unfold-seq-sym-");
   t.after(cleanup);
   await put("walkthrough/b.md", "---\nnext: a\n---\n\n# First\n");
   await put("walkthrough/a.md", "---\nnext: null\n---\n\n# Second\n");
@@ -41,7 +41,7 @@ test("sequences lens fills symmetric edges when only next is declared", async (t
 });
 
 test("sequences lens ignores a lone file without a second linked section", async (t) => {
-  const { root, put, cleanup } = await makeFolder("folio-seq-one-");
+  const { root, put, cleanup } = await makeFolder("unfold-seq-one-");
   t.after(cleanup);
   await put("solo/only.md", "---\nnext: null\n---\n\n# Solo\n");
 
